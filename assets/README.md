@@ -23,9 +23,12 @@ The mark is line art on a near-black field: a violet gradient stroke (`#4c1d95` 
 `#050006`, so it reads correctly on both GitHub themes without a light/dark variant.
 
 This SVG is a vector reconstruction of the supplied logo image, drawn to the same composition
-(black cat, closed eyes, crescent pendant, whiskers, curled tail). If you want the exact original
-file in place of the reconstruction, drop it in with the same filenames and nothing else needs to
-change.
+(black cat, closed eyes, crescent pendant, whiskers, curled tail). The tail is drawn behind the body
+so it reads as emerging from the silhouette, and the legs use one continuous two-lobed outline so the
+paws stay legible at 120 px.
+
+If you want the exact original file in place of the reconstruction, drop it in with the same
+filenames and nothing else needs to change.
 
 ## Colours
 
@@ -35,3 +38,5 @@ change.
 | Violet (deep) | `#4c1d95` |
 | Violet (mid) | `#6d28d9` / `#9333ea` |
 | Violet (light) | `#c084fc` |
+| Collar gradient | `#7c3aed` → `#a855f7` → `#6d28d9` |
+| Moon gradient | `#d8b4fe` → `#c084fc` → `#7c3aed` |

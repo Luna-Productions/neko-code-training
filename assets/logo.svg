@@ -3,55 +3,66 @@
   <desc id="desc">A black cat with purple gradient line art, closed eyes, and a crescent moon pendant.</desc>
 
   <defs>
-    <linearGradient id="violet" x1="0.15" y1="1" x2="0.9" y2="0" gradientUnits="objectBoundingBox">
+    <linearGradient id="violet" x1="0.1" y1="1" x2="0.92" y2="0" gradientUnits="objectBoundingBox">
       <stop offset="0" stop-color="#4c1d95"/>
-      <stop offset="0.35" stop-color="#6d28d9"/>
-      <stop offset="0.68" stop-color="#9333ea"/>
+      <stop offset="0.32" stop-color="#6d28d9"/>
+      <stop offset="0.66" stop-color="#9333ea"/>
       <stop offset="1" stop-color="#c084fc"/>
     </linearGradient>
+    <linearGradient id="collar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="0.5" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#a855f7" stop-opacity="0.45"/>
-      <stop offset="0.55" stop-color="#7c3aed" stop-opacity="0.16"/>
+      <stop offset="0" stop-color="#c084fc" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#a855f7" stop-opacity="0.16"/>
       <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#d8b4fe"/>
+      <stop offset="0.55" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#7c3aed"/>
     </radialGradient>
   </defs>
 
   <rect width="1250" height="1250" fill="#050006"/>
-  <circle cx="625" cy="840" r="120" fill="url(#glow)"/>
+  <circle cx="622" cy="848" r="132" fill="url(#glow)"/>
 
-  <g fill="none" stroke="url(#violet)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M476 730 C420 772 380 850 366 930 C356 986 372 1022 412 1028 C472 1036 542 1040 625 1040 C708 1040 778 1036 838 1028 C878 1022 894 986 884 930 C870 850 830 772 774 730"/>
-    <path d="M858 936 C932 948 992 898 988 838 C984 784 930 766 902 800 C880 826 894 862 924 862"/>
-    <path d="M576 892 C566 944 566 1000 578 1026"/>
-    <path d="M674 892 C684 944 684 1000 672 1026"/>
-  </g>
+  <path d="M836 986 C936 1004 1014 934 998 858 C988 796 926 776 898 812 C878 840 898 878 928 870 C950 864 956 844 944 834"
+        fill="none" stroke="url(#violet)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <path d="M512 722 C580 748 670 748 738 722 L734 764 C668 788 582 788 516 764 Z" fill="url(#violet)"/>
-  <circle cx="625" cy="782" r="15" fill="url(#violet)"/>
-  <circle cx="625" cy="846" r="42" fill="url(#violet)"/>
-  <circle cx="647" cy="828" r="35" fill="#050006"/>
-
-  <path d="M356 456 C338 384 346 326 374 256 C386 232 408 232 418 254 C442 300 460 354 496 400 C540 374 580 366 625 366 C670 366 710 374 754 400 C790 354 808 300 832 254 C842 232 864 232 876 256 C904 326 912 384 894 456 C916 502 922 560 906 620 C888 692 802 744 625 744 C448 744 362 692 344 620 C328 560 334 502 356 456 Z"
+  <path d="M474 726 C420 768 386 850 376 930 C368 990 386 1026 428 1032 C486 1040 550 1044 625 1044 C700 1044 764 1040 822 1032 C864 1026 882 990 874 930 C864 850 830 768 776 726 Z"
         fill="#050006" stroke="url(#violet)" stroke-width="14" stroke-linejoin="round"/>
 
-  <g fill="#150826" stroke="url(#violet)" stroke-width="9" stroke-linejoin="round">
-    <path d="M404 340 C414 302 426 282 438 266 C452 298 468 348 480 392 C456 376 428 358 404 340 Z"/>
-    <path d="M846 340 C836 302 824 282 812 266 C798 298 782 348 770 392 C794 376 822 358 846 340 Z"/>
+  <path d="M578 962 C572 998 572 1024 580 1038 C592 1046 606 1046 612 1038 C618 1028 620 1014 620 1004 C620 1014 622 1028 628 1038 C634 1046 648 1046 660 1038 C668 1024 668 998 662 962"
+        fill="none" stroke="url(#violet)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M500 714 C572 750 678 750 750 714 L742 770 C676 802 574 802 508 770 Z" fill="url(#collar)"/>
+  <circle cx="625" cy="786" r="16" fill="url(#violet)"/>
+  <circle cx="620" cy="850" r="44" fill="url(#moon)"/>
+  <circle cx="644" cy="832" r="36" fill="#050006"/>
+
+  <path d="M352 470 C330 396 342 318 370 254 C378 234 402 232 412 252 C440 300 470 350 500 396 C545 372 585 366 625 366 C665 366 705 372 750 396 C780 350 810 300 838 252 C848 232 872 234 880 254 C908 318 920 396 898 470 C920 510 928 566 912 622 C892 694 806 746 625 746 C444 746 358 694 338 622 C322 566 330 510 352 470 Z"
+        fill="#050006" stroke="url(#violet)" stroke-width="15" stroke-linejoin="round"/>
+
+  <g fill="#160a29" stroke="url(#violet)" stroke-width="9" stroke-linejoin="round">
+    <path d="M400 348 C410 306 424 282 438 262 C456 300 476 352 492 396 C462 380 428 362 400 348 Z"/>
+    <path d="M850 348 C840 306 826 282 812 262 C794 300 774 352 758 396 C788 380 822 362 850 348 Z"/>
   </g>
 
   <g fill="none" stroke="url(#violet)" stroke-width="14" stroke-linecap="round">
-    <path d="M452 600 Q498 650 544 600"/>
-    <path d="M706 600 Q752 650 798 600"/>
+    <path d="M442 596 C470 632 528 632 556 596"/>
+    <path d="M694 596 C722 632 780 632 808 596"/>
   </g>
-
-  <path d="M608 630 Q625 620 642 630 Q634 652 625 658 Q616 652 608 630 Z" fill="url(#violet)"/>
+  <path d="M610 632 Q625 623 640 632 Q633 653 625 658 Q617 653 610 632 Z" fill="url(#violet)"/>
 
   <g fill="none" stroke="url(#violet)" stroke-width="9" stroke-linecap="round">
-    <path d="M398 578 C352 566 302 560 260 566"/>
-    <path d="M392 612 C342 610 294 612 250 620"/>
-    <path d="M400 646 C354 656 308 668 270 686"/>
-    <path d="M852 578 C898 566 948 560 990 566"/>
-    <path d="M858 612 C908 610 956 612 1000 620"/>
-    <path d="M850 646 C896 656 942 668 980 686"/>
+    <path d="M396 574 C348 560 296 554 252 560"/>
+    <path d="M388 610 C336 606 288 608 244 616"/>
+    <path d="M396 646 C348 656 302 668 264 686"/>
+    <path d="M854 574 C902 560 954 554 998 560"/>
+    <path d="M862 610 C914 606 962 608 1006 616"/>
+    <path d="M854 646 C902 656 948 668 986 686"/>
   </g>
 </svg>
