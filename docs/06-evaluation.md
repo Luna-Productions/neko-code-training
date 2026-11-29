@@ -134,6 +134,41 @@ platform probe: GPU model, VRAM, RAM, disk, measured tokens/s for a reference mo
 length observed, and reliability of resume. This table is the evidence base for D1/D2/D9 and for
 platform choice per experiment.
 
+## 11. Stage-delta reporting
+
+Every stage is evaluated twice with the same harness: on the pre-stage checkpoint and on the
+post-stage checkpoint. The reported unit is the **delta**, per tier and per capability, never a bare
+post-hoc score.
+
+| Field | Meaning |
+|-------|---------|
+| `eval.before` | Metrics of the checkpoint the stage started from |
+| `eval.after` | Metrics of the produced checkpoint |
+| `delta` | `after − before` per tier, with confidence intervals |
+| `battery` | Capability regression battery result (45 tasks, `13` §5) |
+| `verdict` | `promote`, `hold`, or `reject`, decided by the pre-registered rule |
+
+A stage that improved the benchmark while failing the battery is **not** promoted: the battery exists
+because a benchmark gain bought with a capability loss is a net regression.
+
+## 12. Verifier quality
+
+Correctness rewards are only as good as the checks behind them. Before any verifier gates a training
+stage (RFT filtering or RLVR), it must pass this audit, which is recorded as a run of kind `eval`:
+
+| Check | Requirement |
+|-------|-------------|
+| Reference solution passes | 100 % of tasks |
+| Broken variant fails | ≥ 95 % of seeded mutants are killed by the task's tests |
+| Flakiness | < 2 % disagreement across 10 repeats; flaky tasks quarantined |
+| Test-integrity | Harness detects modifications to test files and fixtures |
+| Hidden-test availability | ≥ 30 % of each task's assertions held outside the workspace |
+| Fail-to-pass semantics | A no-op patch cannot turn the suite green |
+
+Mutation score is the key number: a task whose tests cannot kill trivial mutants cannot discriminate
+between a real fix and a hardcoded one, and must not contribute reward. Design rules and anti-gaming
+mechanics: [`11`](11-training-techniques.md) §3.
+
 ## Change log
 
 | Version | Change |

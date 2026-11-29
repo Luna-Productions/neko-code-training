@@ -25,15 +25,18 @@ model, an agent runtime, or a user interface — those are out of scope at this 
 | [`docs/06-evaluation.md`](docs/06-evaluation.md) | NekoBench tiers, metrics, contamination control |
 | [`docs/07-platforms-and-hardware.md`](docs/07-platforms-and-hardware.md) | Local / Colab / Kaggle roles, verified limits, compute budgeting |
 | [`docs/08-roadmap.md`](docs/08-roadmap.md) | Phases P0–P6 with exit gates |
-| [`docs/09-open-decisions.md`](docs/09-open-decisions.md) | The fourteen open decisions and what would settle each |
+| [`docs/09-open-decisions.md`](docs/09-open-decisions.md) | The open decisions (D1–D23) and what would settle each |
 | [`docs/10-data-governance.md`](docs/10-data-governance.md) | Provenance, licensing, secrets, PII, dedup |
+| [`docs/11-training-techniques.md`](docs/11-training-techniques.md) | Every candidate technique, classified and triaged: adopt, defer, or reject |
+| [`docs/12-training-lifecycle.md`](docs/12-training-lifecycle.md) | How the stages compose, four candidate paths, gates and success criteria |
+| [`docs/13-experimental-standards.md`](docs/13-experimental-standards.md) | Pre-registration, regression battery, contamination cadence, hardware rungs |
 
 ## Layout
 
 ```
 SPECIFICATION.md            normative specification
 assets/                     logo (SVG + PNG) and brand notes
-docs/                       chapters 01-10
+docs/                       chapters 01-13
 datasets/
   schema/                   record JSON Schema
   tools/validate_dataset.py schema + governance gate validator
@@ -44,7 +47,10 @@ benchmarks/
 platforms/
   probe_env.py              environment/GPU probe for local, Colab, Kaggle
   CAPABILITY_MATRIX.md      measured platform capability, one row per probe
-experiments/                run registry and run-record template
+experiments/
+  registry.jsonl            append-only run registry
+  schema/                   run-record JSON Schema
+  tools/validate_runs.py    stage-gate validator (baseline, pre-registration, resources)
 tests/                      tests for the validator, schemas, and probe
 ```
 
@@ -55,6 +61,9 @@ pip install -r requirements-dev.txt
 
 # Validate the example records and emit a manifest
 python datasets/tools/validate_dataset.py datasets/examples/records.jsonl --manifest /tmp/manifest.json
+
+# Validate the run registry against the experiment gates
+python experiments/tools/validate_runs.py --summary experiments/registry.jsonl
 
 # Probe this machine (on Colab or Kaggle, run the same command)
 python platforms/probe_env.py --append-matrix platforms/CAPABILITY_MATRIX.md
@@ -70,8 +79,9 @@ python -m unittest discover -s tests -v
 | S0 — data and evaluation infrastructure | in progress (specification, schemas, validator, probe done) |
 | S1 — domain adaptation | not started; decision D7 open |
 | S2 — SFT | not started; blocked on D1 (base model) |
-| S3 — preference optimisation | not started |
-| S4 — RL | not started; blocked on verifier reliability and reward-hacking probes |
+| S2.5 — rejection fine-tuning | not started; needs a verifier and S2 checkpoint (D17) |
+| S3 — preference optimisation | not started; pairs come from S2.5 failures (D8) |
+| S4 — RLVR | not started; blocked on verifier hardening and reward-hacking probes (D22) |
 | Base model | **not selected** (D1) |
 
 ## Ground rules

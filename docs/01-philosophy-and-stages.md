@@ -2,6 +2,12 @@
 
 Normative reference: [`../SPECIFICATION.md`](../SPECIFICATION.md) §2–§3.
 
+Stages S0–S5 are the backbone. Since v0.2 the backbone carries an additional sub-stage, **S2.5
+(rejection fine-tuning)**, which consolidates SFT before preference optimisation; its rationale and the
+full ordering argument live in [`12-training-lifecycle.md`](12-training-lifecycle.md), and the
+technique-level analysis in [`11-training-techniques.md`](11-training-techniques.md). This chapter
+describes what each stage must *achieve*; those two describe which techniques achieve it.
+
 ## 1. The capability thesis
 
 Most "coding models" are trained to map a local context to a plausible continuation. That objective
@@ -143,3 +149,4 @@ Each is a scored dimension in [`06-evaluation.md`](06-evaluation.md).
 | Version | Change |
 |---------|--------|
 | 0.1 | Initial chapter. |
+| 0.2 | Pointer to S2.5 and to the technique catalogue and lifecycle chapters. |

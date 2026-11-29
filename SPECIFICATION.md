@@ -54,15 +54,17 @@ capability. Stages are gated, not merely sequential.
 ```mermaid
 flowchart LR
     S0["S0<br/>Data &amp; eval<br/>infrastructure<br/>(no GPU)"]
-    S1["S1<br/>Domain<br/>adaptation<br/>(optional)"]
+    S1["S1<br/>DAPT<br/>(optional)"]
     S2["S2<br/>SFT on<br/>investigative<br/>trajectories"]
-    S3["S3<br/>Preference<br/>optimisation<br/>(DPO/ORPO)"]
-    S4["S4<br/>RL with<br/>verifiable<br/>rewards"]
+    S25["S2.5<br/>RFT<br/>verifier-filtered<br/>self-samples"]
+    S3["S3<br/>Preference<br/>optimisation<br/>(DPO/KTO/ORPO)"]
+    S4["S4<br/>RLVR<br/>(GRPO/RLOO)"]
     S5["S5<br/>Continual,<br/>eval-driven<br/>iteration"]
 
     S0 -->|"harness runs<br/>end to end"| S1
     S1 -->|"ablation gain<br/>or skipped"| S2
-    S2 -->|"beats base model<br/>beyond noise"| S3
+    S2 -->|"beats base model<br/>beyond noise"| S25
+    S25 -->|"pass@1 up,<br/>hidden tests agree"| S3
     S3 -->|"no verifiable<br/>regression"| S4
     S4 -->|"reward tracks<br/>benchmark"| S5
 ```
@@ -72,8 +74,9 @@ flowchart LR
 | **S0** | Dataset pipeline, schemas, validators, benchmark harness, platform probes. | CPU only (current environment) | Schemas frozen; validators tested; ≥1 seed task per benchmark tier executes end-to-end in a sandbox. |
 | **S1** | Optional continued pretraining on repository-structured code and technical prose to improve domain and long-range dependency modelling. | Single mid-range GPU, or deferred | Ablation shows a measurable gain over S2-without-S1 on Tier 2+ tasks. Skipped if the base model already scores adequately. |
 | **S2** | Supervised fine-tuning on investigative trajectories: observe → investigate → understand → plan → change → verify. | Single GPU, QLoRA minimum | Benchmark resolve rate on Tier 1–2 beats base model by a margin that exceeds run-to-run noise; evidence-citation accuracy ≥ target. |
-| **S3** | Preference optimisation on paired engineering decisions (good vs. plausible-but-wrong). | Single GPU | Win rate on held-out decision pairs ≥ target, with no regression on verifiable tiers. |
-| **S4** | RL on tasks with executable verification (compile/test/regression). | Multi-GPU or many parallel rollouts | Reward correlates with independent benchmark score; reward-hacking probes fail to inflate reward. |
+| **S2.5** | Rejection fine-tuning: sample `k` trajectories per prompt, keep only verifier-passing ones, fine-tune on survivors. Offline, no reward model, no critic. | Single GPU + sandbox | Pass@1 improves at equal inference budget; the gain survives hidden-test rotation (i.e. is not test-specific). |
+| **S3** | Preference optimisation on paired engineering decisions, using verifier-derived pass/fail pairs plus human-authored design pairs. | Single GPU | Win rate on held-out decision pairs ≥ target, with no regression on verifiable tiers and no length inflation. |
+| **S4** | RLVR: policy optimisation against executable verification (compile/test/regression), optimised with GRPO/RLOO. Must beat S2.5 at equal compute to justify itself. | Multi-GPU or many parallel rollouts | Reward correlates with independent benchmark score; reward-hacking probes fail to inflate reward. |
 | **S5** | Continuous loop: benchmark refresh, data refresh, retrain, re-evaluate. | Mixed | Each iteration documented with a reproducible run record. |
 
 Full detail, including inputs/outputs and per-stage risks: [`docs/01-philosophy-and-stages.md`](docs/01-philosophy-and-stages.md).
@@ -130,14 +133,51 @@ risk, plan, validate) and the labelling of claims as fact / inference / unknown.
 
 Detail: [`docs/04-repository-and-investigation.md`](docs/04-repository-and-investigation.md).
 
-## 8. SFT and RL
+## 8. Training methodology
 
-SFT is the core stage: supervised learning on full trajectories with loss masked on environment
-observations. RL is deferred until the verifier stack is trustworthy, and uses verifiable rewards
-(compile, tests, regression, static analysis) rather than surface statistics such as code length or
-formatting.
+The programme uses a small number of techniques in a fixed order, and deliberately rejects others.
+Stages are sequenced by hard prerequisite, not preference: imitation installs the protocol, verifier-
+filtered self-training consolidates it, preference optimisation removes failure modes that imitation
+cannot express, and RL against the verifier is attempted only if it beats the cheaper stages at equal
+compute.
 
-Detail: [`docs/05-sft-and-rl.md`](docs/05-sft-and-rl.md).
+### 8.1 Technique adoption status
+
+The full analysis — mechanism, prerequisites, cost, risks, evaluation, dependencies — is in
+[`docs/11-training-techniques.md`](docs/11-training-techniques.md). This table is the normative summary.
+
+| Technique | Status | Stage | Rationale |
+|-----------|--------|-------|-----------|
+| PEFT / LoRA / QLoRA | **Adopted** | all | Makes every experiment affordable; no capability cost |
+| SFT | **Adopted** | S2 | The only stage that installs the investigation protocol |
+| Multi-task mixing | **Adopted** | S2 | One deployable model must span all families and languages |
+| Curriculum ordering | **Adopted** | S2 | Free; improves stability on long trajectories |
+| Synthetic data (verifier-filtered) | **Adopted, provenance-bound** | S2 | Needed for F5/F6 volume; subject to D18 |
+| Rejection fine-tuning (RFT) | **Adopted** | S2.5 | Highest capability per GPU-hour after SFT |
+| DPO / KTO | **Adopted** | S3 | Suppresses failures; cheap because pairs come from the verifier |
+| ORPO | **Conditional** | S3 | Chosen over DPO when VRAM is the binding constraint |
+| Continual learning (replay + battery) | **Adopted as discipline** | S5 | Prevents silent capability decay |
+| Distillation | **Deferred** | bootstrap or post-S4 | Compression and pipeline bootstrapping only, never capability substitution |
+| DAPT / CPT | **Deferred** | S1 | Only if an ablation proves a domain gap (D7) |
+| RLAIF | **Narrow scope** | S3+ | Explanation quality only, with a calibrated open judge (D21) |
+| RLVR | **Deferred** | S4 | Requires a hardened verifier and measured rollout budget (D22) |
+| GRPO / RLOO | **Deferred** | S4 | Machinery for RLVR; GRPO preferred over PPO on this hardware |
+| PPO | **Rejected for free tiers** | — | Critic memory; GRPO dominates at equal capability |
+| RLHF (human reward model) | **Not worthwhile** | — | Label cost high; a compiler is a stronger signal for code |
+| Contrastive learning | **Out of scope for now** | — | Retrieval-encoder technique, not a policy objective (D23) |
+| Self-distillation (logit-only) | **Not worthwhile** | — | Verifier-filtered RFT captures the gain |
+| From-scratch pretraining | **Rejected** | — | Compute and data orders of magnitude short |
+
+### 8.2 Stage mechanics
+
+SFT is supervised learning on full trajectories with loss masked on environment observations. RFT
+reuses the SFT objective with verifier-filtered self-samples as data. Preference stages use DPO/KTO/ORPO
+on pairs derived from verifier outcomes. RLVR optimises the same verifier the other stages filter with,
+so a weak verifier becomes a direct optimiser target — which is why it is gated.
+
+Detail: [`docs/05-sft-and-rl.md`](docs/05-sft-and-rl.md), lifecycle and paths:
+[`docs/12-training-lifecycle.md`](docs/12-training-lifecycle.md), experiment protocol:
+[`docs/13-experimental-standards.md`](docs/13-experimental-standards.md).
 
 ## 9. Evaluation
 
@@ -192,6 +232,13 @@ settle it. **Nothing in the "open" state may be treated as settled in code or do
 | **D14** | Tokenizer/language coverage | **Open** | base model tokenizer vs. extended vocabulary | Extending vocabulary improves compression for niche languages but invalidates embeddings and costs a CPT round | Tokens-per-line measurements across the six primary languages |
 | **D15** | Source-control platform | **Decided** | GitHub primary; GitLab deferred | Data collection, benchmark hosting, and CI target GitHub. GitLab support stays possible but is not built, so no code may assume either provider's API | — (project decision) |
 | **D16** | Training compute platforms | **Provisional** | Colab + Kaggle, complementary; free tier first, paid later | Requires a provider-independent pipeline: external checkpoint persistence, resumable runs, session-aware sizing | Capability matrix showing both platforms can complete a stage, plus measured throughput |
+| **D17** | Rejection fine-tuning as a first-class stage | **Provisional** | (a) stage S2.5 with its own gate; (b) fold into S2; (c) skip | (a) gives an attributable measurement and a mandatory baseline for S4; (b) saves a stage but makes the RFT gain invisible; (c) leaves the cheapest post-SFT gain unused | S2 vs S2→RFT delta at equal inference budget, plus hidden-test agreement |
+| **D18** | Synthetic-data policy | **Open** | (a) deterministic generators only (mutation, reversion, spec→test); (b) plus open-model generation, verifier-filtered; (c) unconstrained generation | (a) is verifiable and low-risk but narrow; (b) scales but risks model collapse and requires provenance and diversity monitoring; (c) unacceptable — no verifier, no provenance | Synthetic-only vs real-only vs mixed ablation at equal tokens; diversity metrics across generations |
+| **D19** | Distillation role | **Open** | (a) bootstrap only (small student to exercise the pipeline); (b) compression only (post-S4); (c) both; (d) none | (a) unblocks pipeline work on 8–16 GB sessions; (b) needs a checkpoint worth compressing; (d) forgoes a cheap deployment win | Student-vs-teacher gap at ≤ ¼ parameters; licence review of teacher outputs |
+| **D20** | Continual-learning mechanism | **Open** | (a) replay buffer + full retrain; (b) adapter lineage per generation; (c) regularisation (EWC-style) | (a) is simplest and most predictable but costs 10–20 % extra tokens per round; (b) isolates generations but complicates merging and evaluation; (c) is unproven at this scale | Forgetting matrix across two generations; battery pass rate |
+| **D21** | RLAIF scope | **Provisional** | (a) explanation and design dimensions only; (b) also correctness; (c) none | (a) uses a judge where no verifier exists, capped at 5 % reward weight; (b) puts a noisy learned signal on the dimension a compiler already measures; (c) forgoes explanation quality | Judge agreement with human labels (κ ≥ 0.6) before use; no regression on verifiable tiers |
+| **D22** | Verifier hardening standard | **Provisional** | (a) test-integrity diff + fail-to-pass + hidden rotation + mutation floor; (b) subset; (c) none | (a) is the minimum for RLVR and RFT filtering to be trustworthy; (b) leaves specific gaming routes open; (c) makes S2.5/S4 reward-driven overfitting certain | Hacking-probe suite passes; reward–benchmark correlation study |
+| **D23** | Contrastive retrieval training | **Deferred** | (a) in scope once retrieval is the measured bottleneck; (b) out of scope | (a) an encoder is 10²–10³× cheaper than policy training and improves navigation inputs; (b) avoids a second model in the stack | Recall@k on navigation tasks, and end-to-end effect on T2/T3 resolve rate |
 
 Chapter with reasoning: [`docs/09-open-decisions.md`](docs/09-open-decisions.md).
 
@@ -227,5 +274,8 @@ Chapter with reasoning: [`docs/09-open-decisions.md`](docs/09-open-decisions.md)
 | [06](docs/06-evaluation.md) | NekoBench tiers, metrics, contamination control, harness, human review |
 | [07](docs/07-platforms-and-hardware.md) | Local/Colab/Kaggle roles, verified limits, compute budgeting, portable experiment design |
 | [08](docs/08-roadmap.md) | Phases, deliverables, exit criteria, schedule, risks |
-| [09](docs/09-open-decisions.md) | Decision analysis for D1–D16 |
+| [09](docs/09-open-decisions.md) | Decision analysis for D1–D23 |
 | [10](docs/10-data-governance.md) | Provenance, licensing, secrets, PII, dedup, dataset cards, takedown |
+| [11](docs/11-training-techniques.md) | Technique catalogue: five-axis taxonomy, 21 technique cards, verifier design, adoption triage |
+| [12](docs/12-training-lifecycle.md) | Stage graph, ordering rationale, four candidate paths, gates and success criteria |
+| [13](docs/13-experimental-standards.md) | Pre-registration, one-variable rule, regression battery, statistics, contamination cadence, hardware rungs |

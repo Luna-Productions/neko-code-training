@@ -141,6 +141,20 @@ recomputed with measured throughput after the first smoke run.
 | RL rollouts, k=8, 50 prompts | 8–16 GB | > 12 h | No — batch across sessions |
 | Full fine-tune 7 B | 80 GB+ | days | No |
 
+### 5.4 Selecting a configuration from measured VRAM
+
+Never assume the accelerator. Probe the session, then select a rung from the ladder in
+[`13`](13-experimental-standards.md) §10, which maps measured VRAM to model size, sequence length, LoRA
+rank, and batch policy. Two rules from that ladder matter most in practice:
+
+1. **Reduce sequence length before model size** when the rung does not fit — capability comes from
+   parameters, context can be recovered through retrieval.
+2. **Never exceed 85 % of measured VRAM**, and predict completion time from the first 50 steps before
+   committing a session.
+
+The ladder is heuristic until the capability matrix has measured entries; replace each rung with
+observed numbers as they arrive.
+
 ## 6. Capability matrix (living document)
 
 Maintained in `platforms/CAPABILITY_MATRIX.md`, one row per probe session:

@@ -6,6 +6,12 @@ Each decision lists options, technical implications, the experiment that would s
 **tentative recommendation** that is explicitly *not* a decision. A recommendation becomes a decision
 only when the required evidence exists and the registry is updated.
 
+**Scope.** This chapter analyses D1–D16. Decisions raised by the technique review — D17 (RFT as a
+stage), D18 (synthetic-data policy), D19 (distillation role), D20 (continual-learning mechanism),
+D21 (RLAIF scope), D22 (verifier hardening), D23 (contrastive retrieval) — are analysed where the
+technique is discussed, in [`11-training-techniques.md`](11-training-techniques.md) §2 and §3, with
+their options and evidence requirements in the registry. They are not duplicated here.
+
 ---
 
 ## D1 — Base model
@@ -270,3 +276,4 @@ probes first; the run record stores what was actually allocated.
 | Version | Change |
 |---------|--------|
 | 0.1 | Initial analysis of D1–D14. |
+| 0.2 | Scope note: D17–D23 are analysed in docs/11, not duplicated here. |

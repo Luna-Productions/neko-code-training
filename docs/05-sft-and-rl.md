@@ -86,6 +86,42 @@ Each run records: git commit of this repo, dataset manifest hashes, template ver
 seed, platform (Colab/Kaggle/local), GPU model and VRAM, driver/CUDA/PyTorch versions, wall time, peak
 memory, and final metrics. A run without these is not evidence (P8).
 
+## A7. Rejection fine-tuning (S2.5)
+
+The SFT objective, applied to the model's own successes. Technique-level analysis:
+[`11`](11-training-techniques.md) §2.6. Mechanics only, here.
+
+**Loop.**
+
+1. Take a prompt set with verifiable acceptance (compile / target test / regression suite).
+2. Sample `k` trajectories per prompt from the current checkpoint (`k = 4–8`; measure, do not guess).
+3. Execute each in a fresh container. Keep trajectories that satisfy the full verifier, not only the
+   target test: fail-to-pass **and** pass-to-pass (`11` §3.2).
+4. Deduplicate survivors (normalised AST or diff hash) so one solution shape cannot dominate.
+5. Fine-tune on survivors with the S2 pipeline, unchanged template, unchanged masking.
+6. Evaluate with the battery and the benchmark, then decide whether a second round is justified.
+
+**Parameters that matter.**
+
+| Parameter | Guidance | Why |
+|-----------|----------|-----|
+| `k` | 4–8 | Below 4 the filter rejects nearly everything on hard prompts; above 8 the marginal yield per GPU-hour falls |
+| Prompt difficulty | 1–4, weighted toward the model's *frontier* (≈ 20–60 % pass rate) | Prompts the model always solves teach nothing; prompts it never solves produce no survivors |
+| Keep ratio | 20–50 % | A 95 % keep ratio means the filter is not filtering; a 5 % ratio means the prompts are too hard |
+| Rounds | 1, then re-measure | Two rounds often saturate; more rounds risk collapse toward a narrow solution style |
+| Replay | 3–5 % of S2 data | Prevents drift away from the demonstrated protocol |
+
+**Diagnostics.** Compare pass@1 and pass@k. If pass@1 rises while pass@k is flat, RFT consolidated
+existing ability (expected). If pass@k falls, diversity collapsed — reduce `k`-filtering aggressiveness
+or add a diversity constraint.
+
+**Anti-overfitting.** The sampling prompts and the evaluation tasks must be disjoint; hidden tests stay
+outside the workspace; rotate the visible test subset between rounds. A gain that disappears under
+rotation was test-specific.
+
+**Cost.** Dominated by `k ×` inference plus container startup. Roughly an order of magnitude cheaper
+than S4 for most of the gain, which is why S4 must beat it (`12` §3).
+
 ---
 
 # Part B — Reinforcement learning (S4)
@@ -95,6 +131,11 @@ memory, and final metrics. A run without these is not evidence (P8).
 RL optimises whatever the reward measures. If the verifier is weak, RL reliably finds the weakness:
 deleting tests, special-casing inputs, or emitting an empty patch that makes a suite trivially green.
 Imitation cannot exploit a verifier this way; RL can. Hence the precondition in §B6.
+
+RL is also not the first tool that uses the verifier. RFT (§A7) filters with it, and S3 derives
+preference pairs from it. Both are offline and cheaper. S4 is justified only when it beats them at
+equal compute, which makes those stages mandatory baselines rather than optional preliminaries
+([`12`](12-training-lifecycle.md) §3).
 
 ## B2. Reward design
 
@@ -173,3 +214,4 @@ reward–benchmark correlation degrades (a sign of verifier exploitation).
 | Version | Change |
 |---------|--------|
 | 0.1 | Initial chapter. |
+| 0.2 | Added A7 (rejection fine-tuning mechanics); B1 now states the RFT/preference baseline requirement for S4. |

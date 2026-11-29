@@ -71,18 +71,38 @@ noise band; masking/representation ablations produce a recorded result.
 **Exit gate.** S2 gate in [`01`](01-philosophy-and-stages.md) §3.3 is met; error analysis shows the
 remaining failures are capability-limited, not pipeline-limited.
 
-## Phase P5 — Preference optimisation (weeks 19–24)
+## Phase P4.5 — Rejection fine-tuning (weeks 19–21)
 
-1. Build paired decision data (F3, F9, plus defective trajectories mined from SFT failures).
-2. Calibrate the judge against human labels until κ ≥ 0.6 (D10).
-3. Run DPO/ORPO (D8); evaluate preference win rate **and** verifiable tiers.
+Inserted between SFT and preference optimisation because it is the cheapest way to consolidate what SFT
+already taught, and because its failures become the rejected half of every S3 pair
+([`12`](12-training-lifecycle.md) §3).
 
-**Exit gate.** Preference gain without verifiable-tier regression.
+1. Stand up the sampling loop: `k = 4–8` trajectories per prompt, fresh container per attempt,
+   verifier-filtered, deduplicated (`05` §A7).
+2. Draw prompts from the model's frontier (≈ 20–60 % pass rate), disjoint from evaluation tasks.
+3. One round; evaluate pass@1, pass@k, battery, and the benchmark.
+4. Decide on a second round only if the keep ratio and pass@k say the model has not saturated.
 
-## Phase P6 — RL pilot (weeks 25+, contingent)
+**Exit gate.** Pass@1 improves at equal inference budget, the gain survives hidden-test rotation, and
+the battery does not regress. If it does not, record the negative result and proceed to P5 — the failure
+is evidence that SFT is data-limited rather than selection-limited.
 
-Blocked until all five preconditions in [`05`](05-sft-and-rl.md) §B6 are satisfied. Starts as a pilot
-on T2 only, with a small prompt budget, before any expansion.
+## Phase P5 — Preference optimisation (weeks 22–27)
+
+1. Build paired decision data: verifier-derived pass/fail pairs from P4.5, plus human-authored design
+   pairs (F3, F9).
+2. Calibrate the judge against human labels until κ ≥ 0.6 (D10) if judge-scored dimensions are used.
+3. Run DPO/KTO (D8), with ORPO as the head-to-head alternative when VRAM is the constraint; evaluate
+   preference win rate **and** verifiable tiers, and check output length.
+
+**Exit gate.** Preference gain without verifiable-tier regression and without length inflation.
+
+## Phase P6 — RLVR pilot (weeks 28+, contingent)
+
+Blocked until all five preconditions in [`05`](05-sft-and-rl.md) §B6 are satisfied, the verifier passes
+the audit in [`06`](06-evaluation.md) §12, and the stage can beat P4.5 at equal compute
+([`12`](12-training-lifecycle.md) §3). Starts as a pilot on T2 only, with a small prompt budget and
+GRPO/RLOO (D9), before any expansion.
 
 ## Cross-cutting work (all phases)
 
@@ -93,6 +113,22 @@ on T2 only, with a small prompt budget, before any expansion.
 | Benchmark refresh | monthly | new tasks, contamination audit |
 | Error analysis | after every training round | top failure modes + data fixes |
 | Spec update | when a decision changes | registry + chapter change log |
+
+## Technique adoption timeline
+
+Which techniques enter when. "Deferred" means no work is scheduled until the stated trigger fires; it is
+not a backlog item that quietly becomes a plan.
+
+| Phase | Techniques in play | Trigger to proceed |
+|-------|--------------------|--------------------|
+| P0–P2 | Probe, schemas, validators, harness, baseline eval | Noise band measured; every tier runnable |
+| P3 | SFT with QLoRA; curriculum ordering; multi-task mixture | S2 gate |
+| P4 | Same, at the chosen base model's scale; ablations (D3, D4, D5) | Error analysis: remaining failures are capability-limited |
+| P4.5 | Rejection fine-tuning; verifier hardening (D22) | Pass@1 gain that survives hidden rotation |
+| P5 | DPO/KTO (or ORPO); RLAIF only for explanation dimensions (D21) | Win rate up, no verifiable regression |
+| P6 | RLVR with GRPO/RLOO; reward-hacking probes | Reward–benchmark correlation ≥ 0.7 |
+| P7 (S5) | Continual loop: replay (D20), battery, promotion rule | Each round reproducible and reversible |
+| On trigger only | DAPT (D7 domain gap proven); distillation (D19 bootstrap or compression); contrastive retrieval (D23 measured bottleneck) | The named trigger, not enthusiasm |
 
 ## Explicitly out of scope until further notice
 
