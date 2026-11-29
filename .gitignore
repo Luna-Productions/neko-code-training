@@ -12,3 +12,5 @@ data/raw/
 data/processed/
 .env
 *.local.json
+
+.openhands/
