@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+probes/*.json
+*.safetensors
+*.bin
+*.gguf
+checkpoints/
+runs/
+data/raw/
+data/processed/
+.env
+*.local.json
