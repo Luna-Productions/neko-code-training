@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Neko Code" width="220">
+</p>
+
 # Neko Code — Training
 
 Training programme for **Neko Code**, a programming intelligence specialised in large-scale software
@@ -28,6 +32,7 @@ model, an agent runtime, or a user interface — those are out of scope at this 
 
 ```
 SPECIFICATION.md            normative specification
+assets/                     logo (SVG + PNG) and brand notes
 docs/                       chapters 01-10
 datasets/
   schema/                   record JSON Schema

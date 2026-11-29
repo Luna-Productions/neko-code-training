@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 1250" width="1250" height="1250" role="img" aria-labelledby="title desc">
+  <title id="title">Neko Code</title>
+  <desc id="desc">A black cat with purple gradient line art, closed eyes, and a crescent moon pendant.</desc>
+
+  <defs>
+    <linearGradient id="violet" x1="0.15" y1="1" x2="0.9" y2="0" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#4c1d95"/>
+      <stop offset="0.35" stop-color="#6d28d9"/>
+      <stop offset="0.68" stop-color="#9333ea"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="0.55" stop-color="#7c3aed" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1250" height="1250" fill="#050006"/>
+  <circle cx="625" cy="840" r="120" fill="url(#glow)"/>
+
+  <g fill="none" stroke="url(#violet)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M476 730 C420 772 380 850 366 930 C356 986 372 1022 412 1028 C472 1036 542 1040 625 1040 C708 1040 778 1036 838 1028 C878 1022 894 986 884 930 C870 850 830 772 774 730"/>
+    <path d="M858 936 C932 948 992 898 988 838 C984 784 930 766 902 800 C880 826 894 862 924 862"/>
+    <path d="M576 892 C566 944 566 1000 578 1026"/>
+    <path d="M674 892 C684 944 684 1000 672 1026"/>
+  </g>
+
+  <path d="M512 722 C580 748 670 748 738 722 L734 764 C668 788 582 788 516 764 Z" fill="url(#violet)"/>
+  <circle cx="625" cy="782" r="15" fill="url(#violet)"/>
+  <circle cx="625" cy="846" r="42" fill="url(#violet)"/>
+  <circle cx="647" cy="828" r="35" fill="#050006"/>
+
+  <path d="M356 456 C338 384 346 326 374 256 C386 232 408 232 418 254 C442 300 460 354 496 400 C540 374 580 366 625 366 C670 366 710 374 754 400 C790 354 808 300 832 254 C842 232 864 232 876 256 C904 326 912 384 894 456 C916 502 922 560 906 620 C888 692 802 744 625 744 C448 744 362 692 344 620 C328 560 334 502 356 456 Z"
+        fill="#050006" stroke="url(#violet)" stroke-width="14" stroke-linejoin="round"/>
+
+  <g fill="#150826" stroke="url(#violet)" stroke-width="9" stroke-linejoin="round">
+    <path d="M404 340 C414 302 426 282 438 266 C452 298 468 348 480 392 C456 376 428 358 404 340 Z"/>
+    <path d="M846 340 C836 302 824 282 812 266 C798 298 782 348 770 392 C794 376 822 358 846 340 Z"/>
+  </g>
+
+  <g fill="none" stroke="url(#violet)" stroke-width="14" stroke-linecap="round">
+    <path d="M452 600 Q498 650 544 600"/>
+    <path d="M706 600 Q752 650 798 600"/>
+  </g>
+
+  <path d="M608 630 Q625 620 642 630 Q634 652 625 658 Q616 652 608 630 Z" fill="url(#violet)"/>
+
+  <g fill="none" stroke="url(#violet)" stroke-width="9" stroke-linecap="round">
+    <path d="M398 578 C352 566 302 560 260 566"/>
+    <path d="M392 612 C342 610 294 612 250 620"/>
+    <path d="M400 646 C354 656 308 668 270 686"/>
+    <path d="M852 578 C898 566 948 560 990 566"/>
+    <path d="M858 612 C908 610 956 612 1000 620"/>
+    <path d="M850 646 C896 656 942 668 980 686"/>
+  </g>
+</svg>

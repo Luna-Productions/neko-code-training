@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Neko Code" width="160">
+</p>
+
 # Neko Code — Training Specification
 
 **Version:** 0.1 (draft for review)
