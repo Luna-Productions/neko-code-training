@@ -1,0 +1,249 @@
+{
+  "schema_version": "1.0",
+  "target_per_capability": 5,
+  "description": "The 55-task capability regression battery (public-docs/testing.md section 5): 5 tasks per capability. Slots without a task_id are planned, not implemented; coverage reports the gap honestly.",
+  "capabilities": {
+    "repo_comprehension": [
+      {
+        "task_id": "neko-t3-0007",
+        "status": "implemented"
+      },
+      {
+        "task_id": "neko-t3-0008",
+        "status": "implemented"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "multi_file_change": [
+      {
+        "task_id": "neko-t2-0002",
+        "status": "implemented"
+      },
+      {
+        "task_id": "neko-t2-0003",
+        "status": "implemented"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "architecture": [
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "dependency_analysis": [
+      {
+        "task_id": "neko-t2-0002",
+        "status": "implemented"
+      },
+      {
+        "task_id": "neko-t3-0007",
+        "status": "implemented"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "interoperability": [
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "debugging_root_cause": [
+      {
+        "task_id": "neko-t1-0001",
+        "status": "implemented"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "understand_before_modify": [
+      {
+        "task_id": "neko-t1-0001",
+        "status": "implemented"
+      },
+      {
+        "task_id": "neko-t2-0002",
+        "status": "implemented"
+      },
+      {
+        "task_id": "neko-t2-0003",
+        "status": "implemented"
+      },
+      {
+        "task_id": "neko-t3-0007",
+        "status": "implemented"
+      },
+      {
+        "task_id": "neko-t3-0008",
+        "status": "implemented"
+      }
+    ],
+    "research_documentation": [
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "planning_decision": [
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "multi_language": [
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "calibration": [
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ]
+  }
+}

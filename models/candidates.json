@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "description": "Candidate open-weight base models for evaluation. Licence fields are recorded but NOT verified offline: verify each against the model card before training or redistribution. Nothing here downloads weights.",
+  "verified_on": null,
+  "candidates": [
+    {
+      "id": "qwen2.5-coder-1.5b-instruct",
+      "family": "qwen2.5-coder",
+      "params_b": 1.5,
+      "context_tokens": 32768,
+      "license": "Apache-2.0",
+      "license_verified": false,
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "quantization": [
+        "4bit",
+        "8bit",
+        "bf16"
+      ],
+      "adapters": [
+        "lora",
+        "qlora"
+      ],
+      "languages": [
+        "python",
+        "typescript",
+        "java",
+        "rust",
+        "cpp",
+        "csharp",
+        "c",
+        "go",
+        "javascript"
+      ],
+      "gated": false,
+      "notes": "Smallest viable SFT target; fits an 8 GB session at 4-bit."
+    },
+    {
+      "id": "qwen2.5-coder-3b-instruct",
+      "family": "qwen2.5-coder",
+      "params_b": 3.1,
+      "context_tokens": 32768,
+      "license": "Apache-2.0",
+      "license_verified": false,
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct",
+      "quantization": [
+        "4bit",
+        "8bit",
+        "bf16"
+      ],
+      "adapters": [
+        "lora",
+        "qlora"
+      ],
+      "languages": [
+        "python",
+        "typescript",
+        "java",
+        "rust",
+        "cpp",
+        "csharp",
+        "c",
+        "go",
+        "javascript"
+      ],
+      "gated": false,
+      "notes": "Likely sweet spot for a 16 GB free-tier session."
+    },
+    {
+      "id": "qwen2.5-coder-7b-instruct",
+      "family": "qwen2.5-coder",
+      "params_b": 7.6,
+      "context_tokens": 32768,
+      "license": "Apache-2.0",
+      "license_verified": false,
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct",
+      "quantization": [
+        "4bit",
+        "8bit",
+        "bf16"
+      ],
+      "adapters": [
+        "lora",
+        "qlora"
+      ],
+      "languages": [
+        "python",
+        "typescript",
+        "java",
+        "rust",
+        "cpp",
+        "csharp",
+        "c",
+        "go",
+        "javascript"
+      ],
+      "gated": false,
+      "notes": "Reference point for capability; QLoRA only on 16 GB."
+    },
+    {
+      "id": "qwen2.5-coder-14b-instruct",
+      "family": "qwen2.5-coder",
+      "params_b": 14.7,
+      "context_tokens": 32768,
+      "license": "Apache-2.0",
+      "license_verified": false,
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct",
+      "quantization": [
+        "4bit",
+        "8bit",
+        "bf16"
+      ],
+      "adapters": [
+        "lora",
+        "qlora"
+      ],
+      "languages": [
+        "python",
+        "typescript",
+        "java",
+        "rust",
+        "cpp",
+        "csharp",
+        "c",
+        "go",
+        "javascript"
+      ],
+      "gated": false,
+      "notes": "Needs a 24 GB+ session; evaluation only on free tiers."
+    },
+    {
+      "id": "deepseek-coder-6.7b-instruct",
+      "family": "deepseek-coder",
+      "params_b": 6.7,
+      "context_tokens": 16384,
+      "license": "DeepSeek-License",
+      "license_verified": false,
+      "license_url": "https://huggingface.co/deepseek-ai/deepseek-coder-6.7b-instruct",
+      "quantization": [
+        "4bit",
+        "8bit",
+        "bf16"
+      ],
+      "adapters": [
+        "lora",
+        "qlora"
+      ],
+      "languages": [
+        "python",
+        "typescript",
+        "java",
+        "rust",
+        "cpp",
+        "csharp",
+        "c",
+        "go",
+        "javascript"
+      ],
+      "gated": false,
+      "notes": "Older generation; include only if it beats Qwen at equal size."
+    },
+    {
+      "id": "starcoder2-3b",
+      "family": "starcoder2",
+      "params_b": 3.0,
+      "context_tokens": 16384,
+      "license": "BigCode-OpenRAIL-M",
+      "license_verified": false,
+      "license_url": "https://huggingface.co/bigcode/starcoder2-3b",
+      "quantization": [
+        "4bit",
+        "8bit",
+        "bf16"
+      ],
+      "adapters": [
+        "lora",
+        "qlora"
+      ],
+      "languages": [
+        "python",
+        "typescript",
+        "java",
+        "rust",
+        "cpp",
+        "csharp",
+        "c",
+        "go",
+        "javascript",
+        "php",
+        "ruby",
+        "lua"
+      ],
+      "gated": false,
+      "notes": "Base model, not instruction tuned: requires SFT before it can follow a protocol."
+    },
+    {
+      "id": "codellama-7b-instruct",
+      "family": "codellama",
+      "params_b": 6.7,
+      "context_tokens": 16384,
+      "license": "Llama-2-Custom",
+      "license_verified": false,
+      "license_url": "https://huggingface.co/codellama/CodeLlama-7b-Instruct-hf",
+      "quantization": [
+        "4bit",
+        "8bit",
+        "bf16"
+      ],
+      "adapters": [
+        "lora",
+        "qlora"
+      ],
+      "languages": [
+        "python",
+        "typescript",
+        "java",
+        "rust",
+        "cpp",
+        "csharp",
+        "c",
+        "go",
+        "javascript"
+      ],
+      "gated": true,
+      "notes": "Gated download and a custom licence with redistribution limits; check before any use."
+    }
+  ]
+}

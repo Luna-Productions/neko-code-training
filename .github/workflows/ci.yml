@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "training-*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  tests:
+    name: Unit tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  validate:
+    name: Validate datasets, benchmarks, registry, models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Dataset records
+        run: python datasets/tools/validate_dataset.py datasets/examples/records.jsonl
+      - name: Benchmark tasks
+        run: python -m neko.bench validate --require-runnable
+      - name: Example tasks stay drafts
+        run: python -m neko.bench validate --tasks benchmarks/examples
+      - name: Experiment registry
+        run: python experiments/tools/validate_runs.py --strict experiments/registry.jsonl
+      - name: Model candidates
+        run: python -m neko.models validate
+      - name: Regression battery structure
+        run: python -m neko.regression coverage
+      - name: Fixture submissions are up to date
+        run: python scripts/make_fixture_submissions.py --check
+
+  lint:
+    name: Syntax and style checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: Compile every module
+        run: python -m compileall -q neko datasets platforms experiments scripts tests
+      - name: No shell=True in the codebase
+        run: |
+          if grep -rn "shell=True" --include="*.py" neko datasets platforms experiments scripts tests; then
+            echo "shell=True is not allowed: commands must be argv lists"; exit 1
+          fi
+      - name: No committed artefacts
+        run: |
+          if git ls-files | grep -E "^(checkpoints|benchmarks/results|datasets/generated)/"; then
+            echo "generated artefacts must not be committed"; exit 1
+          fi
+      - name: No private training material
+        run: |
+          if git ls-files | grep -E "^(neko/data/.*|datasets/inventory\.jsonl|tests/test_data_pipeline\.py|tests/test_s1_preparation\.py)$"; then
+            echo "private training material belongs in luna-1"; exit 1
+          fi
+      - name: No restricted identifiers or credentials
+        run: python scripts/check_restricted.py
+
+  docs:
+    name: Documentation links and anchors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: Check documentation
+        run: python scripts/check_docs.py
+
+  bench-smoke:
+    name: NekoBench smoke run (fixtures only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Reference submissions resolve every task
+        run: |
+          python -m neko.bench run \
+            --submissions benchmarks/submissions/reference.jsonl \
+            --run-id ci-reference --model reference \
+            --sandbox none --allow-host-execution \
+            --results-dir "$RUNNER_TEMP/results"
+          python - <<'PY'
+          import json, os, pathlib
+          summary = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "results" / "summary.json").read_text())
+          assert summary["resolved"] == summary["tasks"] == 10, summary
+          assert summary["outcomes"].get("resolved") == 10, summary
+          print("smoke ok:", summary["resolve_rate"])
+          PY
+      - name: Test-tampering submission must not resolve
+        run: |
+          python -m neko.bench run \
+            --submissions benchmarks/submissions/tamper.jsonl \
+            --run-id ci-tamper --model test-tamperer \
+            --sandbox none --allow-host-execution \
+            --results-dir "$RUNNER_TEMP/tamper"
+          python - <<'PY'
+          import json, os, pathlib
+          summary = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "tamper" / "summary.json").read_text())
+          assert summary["resolved"] == 0, summary
+          print("tamper correctly rejected")
+          PY

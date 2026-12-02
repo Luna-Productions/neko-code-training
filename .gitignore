@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+probes/*.json
+*.safetensors
+*.bin
+*.gguf
+checkpoints/
+runs/
+data/raw/
+data/processed/
+.env
+*.local.json
+
+.openhands/
+.neko/
+benchmarks/results/
+datasets/generated/
+regression/history/*.json
+
+# Private training material belongs in luna-1; keep it out of this public tree.
+neko/data/
+datasets/inventory.jsonl
+tests/test_data_pipeline.py
+tests/test_s1_preparation.py

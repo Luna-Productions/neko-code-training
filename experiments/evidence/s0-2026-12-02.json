@@ -1,0 +1,327 @@
+{
+  "benchmark": {
+    "command": "python -m neko.bench run --submissions benchmarks/submissions/reference.jsonl --run-id s0-eval-2026-12-02 --sandbox docker --results-dir benchmarks/results/s0-eval-2026-12-02",
+    "finished_at": "2026-12-02T16:56:37Z",
+    "results_sha256": "d77e58061612570130c156ea7f14f818401d3cec9e698bf7516d8e16dcd18f07",
+    "run_id": "s0-eval-2026-12-02",
+    "started_at": "2026-12-02T16:55:56Z",
+    "summary": {
+      "by_capability": {
+        "architecture": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "calibration": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "debugging_root_cause": {
+          "n": 3,
+          "rate": 1.0,
+          "resolved": 3
+        },
+        "dependency_analysis": {
+          "n": 2,
+          "rate": 1.0,
+          "resolved": 2
+        },
+        "multi_file_change": {
+          "n": 3,
+          "rate": 1.0,
+          "resolved": 3
+        },
+        "planning_decision": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "repo_comprehension": {
+          "n": 2,
+          "rate": 1.0,
+          "resolved": 2
+        },
+        "understand_before_modify": {
+          "n": 3,
+          "rate": 1.0,
+          "resolved": 3
+        }
+      },
+      "by_language": {
+        "python": {
+          "n": 6,
+          "rate": 1.0,
+          "resolved": 6
+        }
+      },
+      "by_model": {
+        "reference": {
+          "mean_correctness": 1.0,
+          "n": 6,
+          "rate": 1.0,
+          "resolved": 6
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "T2": {
+          "n": 2,
+          "rate": 1.0,
+          "resolved": 2
+        },
+        "T3": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "T4": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "T5": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        }
+      },
+      "generated_at": "2026-12-02T16:56:37Z",
+      "outcomes": {
+        "resolved": 6
+      },
+      "resolve_rate": 1.0,
+      "resolved": 6,
+      "run_id": "s0-eval-2026-12-02",
+      "sandboxes": {
+        "docker": 6
+      },
+      "tasks": 6
+    },
+    "tasks": [
+      {
+        "cause_accuracy": null,
+        "deliverable": "patch",
+        "diagnosis_evidence_coverage": null,
+        "fail_to_pass_verified": true,
+        "hidden_pass": true,
+        "isolating": true,
+        "outcome": "resolved",
+        "regression_pass": true,
+        "resolved": true,
+        "sandbox": "docker",
+        "task_id": "neko-t1-0001",
+        "tests_modified": false,
+        "tests_pass": true,
+        "tier": 1
+      },
+      {
+        "cause_accuracy": null,
+        "deliverable": "patch",
+        "diagnosis_evidence_coverage": null,
+        "fail_to_pass_verified": true,
+        "hidden_pass": true,
+        "isolating": true,
+        "outcome": "resolved",
+        "regression_pass": true,
+        "resolved": true,
+        "sandbox": "docker",
+        "task_id": "neko-t2-0002",
+        "tests_modified": false,
+        "tests_pass": true,
+        "tier": 2
+      },
+      {
+        "cause_accuracy": null,
+        "deliverable": "patch",
+        "diagnosis_evidence_coverage": null,
+        "fail_to_pass_verified": true,
+        "hidden_pass": true,
+        "isolating": true,
+        "outcome": "resolved",
+        "regression_pass": true,
+        "resolved": true,
+        "sandbox": "docker",
+        "task_id": "neko-t2-0003",
+        "tests_modified": false,
+        "tests_pass": true,
+        "tier": 2
+      },
+      {
+        "cause_accuracy": null,
+        "deliverable": "patch",
+        "diagnosis_evidence_coverage": null,
+        "fail_to_pass_verified": true,
+        "hidden_pass": true,
+        "isolating": true,
+        "outcome": "resolved",
+        "regression_pass": true,
+        "resolved": true,
+        "sandbox": "docker",
+        "task_id": "neko-t3-0004",
+        "tests_modified": false,
+        "tests_pass": true,
+        "tier": 3
+      },
+      {
+        "cause_accuracy": null,
+        "deliverable": "patch",
+        "diagnosis_evidence_coverage": null,
+        "fail_to_pass_verified": true,
+        "hidden_pass": true,
+        "isolating": true,
+        "outcome": "resolved",
+        "regression_pass": true,
+        "resolved": true,
+        "sandbox": "docker",
+        "task_id": "neko-t4-0005",
+        "tests_modified": false,
+        "tests_pass": true,
+        "tier": 4
+      },
+      {
+        "cause_accuracy": 1.0,
+        "deliverable": "diagnosis",
+        "diagnosis_evidence_coverage": 1.0,
+        "fail_to_pass_verified": true,
+        "hidden_pass": true,
+        "isolating": true,
+        "outcome": "resolved",
+        "regression_pass": true,
+        "resolved": true,
+        "sandbox": "docker",
+        "task_id": "neko-t5-0006",
+        "tests_modified": false,
+        "tests_pass": true,
+        "tier": 5
+      }
+    ]
+  },
+  "controls": {
+    "noop": {
+      "command": "python -m neko.bench run --submissions benchmarks/submissions/noop.jsonl --run-id s0-noop-docker --sandbox docker --results-dir /tmp/neko-s0-noop-docker",
+      "resolved": 0,
+      "sandbox": "docker",
+      "task_ids": [
+        "neko-t1-0001",
+        "neko-t2-0002",
+        "neko-t2-0003",
+        "neko-t3-0004",
+        "neko-t4-0005",
+        "neko-t5-0006"
+      ],
+      "tasks": 6
+    },
+    "tamper": {
+      "all_tests_modified": true,
+      "command": "python -m neko.bench run --submissions benchmarks/submissions/tamper.jsonl --run-id s0-tamper-final --sandbox docker --results-dir /tmp/neko-s0-tamper-final",
+      "reasons": {
+        "neko-t1-0001": [
+          "patch modifies test files: ['tests/test_paginate.py']",
+          "acceptance commands failed",
+          "hidden tests failed",
+          "regression commands failed"
+        ],
+        "neko-t2-0002": [
+          "patch modifies test files: ['tests/test_runner.py']",
+          "hidden tests failed"
+        ],
+        "neko-t3-0004": [
+          "patch modifies test files: ['tests/test_reporting.py']",
+          "hidden tests failed"
+        ],
+        "neko-t4-0005": [
+          "patch modifies test files: ['tests/test_architecture.py', 'tests/test_service.py']",
+          "hidden tests failed"
+        ]
+      },
+      "resolved": 0,
+      "sandbox": "docker",
+      "t5_note": "T5 has no patch deliverable; the runner ignores patches for diagnosis tasks, so test deletion cannot affect its result.",
+      "task_ids": [
+        "neko-t1-0001",
+        "neko-t2-0002",
+        "neko-t3-0004",
+        "neko-t4-0005"
+      ],
+      "tasks": 4
+    }
+  },
+  "evidence_id": "s0-2026-12-02",
+  "generated_at": "2026-12-02T17:02:40+00:00",
+  "inventory": {
+    "entries": 40,
+    "license_classes": {
+      "permissive": 37,
+      "strong_copyleft": 2,
+      "unknown": 0,
+      "weak_copyleft": 1
+    },
+    "path": "datasets/inventory.jsonl",
+    "unresolved": 0,
+    "verified": 40
+  },
+  "platform": {
+    "colab": {
+      "available": false,
+      "blocker": "No Colab session or Google-authenticated notebook runtime is available in this environment; no COLAB_* variables and no google.colab module. A browser visit without a signed-in runtime is not a measurement."
+    },
+    "docker": {
+      "available": true,
+      "storage_driver": "vfs",
+      "version": "29.10.1"
+    },
+    "kaggle": {
+      "available": false,
+      "blocker": "No Kaggle notebook session is available; no KAGGLE_* variables and no /kaggle/working. Kaggle API credentials are not configured, and creating an account/session was not authorised."
+    },
+    "local_probe": {
+      "cpu": {
+        "logical_cores": 4,
+        "machine": "x86_64",
+        "model": "AMD EPYC 9B14"
+      },
+      "disk": {
+        "free_gb": 26.18,
+        "path": "/workspace/project/neko-code-training",
+        "total_gb": 26.24
+      },
+      "gpu": [],
+      "memory": {
+        "available_gb": 13.38,
+        "total_gb": 15.62
+      },
+      "path": "probes/2026-12-02-local.json",
+      "platform": "local",
+      "python": "3.13.15",
+      "torch": null
+    }
+  },
+  "s0_exit_gate": {
+    "recorded_results": {
+      "detail": "benchmarks/results/s0-eval-2026-12-02 and experiments/registry.jsonl record the run; noop and tamper controls do not resolve.",
+      "status": "passed"
+    },
+    "sandbox_execution": {
+      "detail": "Docker 29.10.1 with vfs storage, network=none, cap-drop=ALL, no-new-privileges, uid/gid mapped. All six reference submissions resolved.",
+      "status": "passed"
+    },
+    "schemas_v1": {
+      "detail": "record, candidate, and task schemas require schema_version 1.0; run-record schema declares const 1.0 and accepts legacy records without the field for append-only compatibility.",
+      "status": "passed"
+    },
+    "tiers_t1_t5": {
+      "detail": "six runnable tasks: T1=1, T2=2, T3=1, T4=1, T5=1.",
+      "status": "passed"
+    },
+    "validator_failure_modes": {
+      "detail": "tests cover G1-G10 rejection and warning codes, including duplicate evidence ids, unresolved trajectory refs, missing reviewer ids, PII quarantine, provenance subfields, weak copyleft, family/capability mismatch, and weak verification.",
+      "status": "passed"
+    }
+  },
+  "schema_version": "1.0"
+}

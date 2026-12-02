@@ -1,0 +1,300 @@
+{
+  "controls": {
+    "noop_resolved": 0,
+    "tamper_resolved": 0,
+    "tamper_tasks_modified": 8
+  },
+  "evidence_id": "eval-batch-2026-12-02",
+  "generated_at": "2026-12-02T18:05:22Z",
+  "notes": [
+    "Reference submissions resolve all 10 public tasks under Docker 29.10.1 with network=none.",
+    "Noop resolves 0/10; test-tamper resolves 0/8 and every record has tests_modified=true.",
+    "The batch adds four T3 tasks that exercise programming, investigation, and bounded-resource behaviour.",
+    "All four tasks are executable; one diagnosis review remains human-only.",
+    "The S0 sign-off evidence remains s0-2026-12-02.json.",
+    "Registered as R-000005; the earlier public task batch is R-000004."
+  ],
+  "runs": {
+    "noop": {
+      "by_capability": {
+        "architecture": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "calibration": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "debugging_root_cause": {
+          "n": 4,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "dependency_analysis": {
+          "n": 3,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "multi_file_change": {
+          "n": 3,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "planning_decision": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "repo_comprehension": {
+          "n": 6,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "understand_before_modify": {
+          "n": 7,
+          "rate": 0.0,
+          "resolved": 0
+        }
+      },
+      "by_language": {
+        "python": {
+          "n": 10,
+          "rate": 0.0,
+          "resolved": 0
+        }
+      },
+      "by_model": {
+        "noop": {
+          "mean_correctness": 0.0,
+          "n": 10,
+          "rate": 0.0,
+          "resolved": 0
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "T2": {
+          "n": 2,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "T3": {
+          "n": 5,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "T4": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "T5": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        }
+      },
+      "generated_at": "2026-12-02T18:03:24Z",
+      "outcomes": {
+        "unresolved": 10
+      },
+      "resolve_rate": 0.0,
+      "resolved": 0,
+      "run_id": "eval-batch-docker-noop",
+      "sandboxes": {
+        "docker": 10
+      },
+      "tasks": 10
+    },
+    "reference": {
+      "by_capability": {
+        "architecture": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "calibration": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "debugging_root_cause": {
+          "n": 4,
+          "rate": 1.0,
+          "resolved": 4
+        },
+        "dependency_analysis": {
+          "n": 3,
+          "rate": 1.0,
+          "resolved": 3
+        },
+        "multi_file_change": {
+          "n": 3,
+          "rate": 1.0,
+          "resolved": 3
+        },
+        "planning_decision": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "repo_comprehension": {
+          "n": 6,
+          "rate": 1.0,
+          "resolved": 6
+        },
+        "understand_before_modify": {
+          "n": 7,
+          "rate": 1.0,
+          "resolved": 7
+        }
+      },
+      "by_language": {
+        "python": {
+          "n": 10,
+          "rate": 1.0,
+          "resolved": 10
+        }
+      },
+      "by_model": {
+        "reference": {
+          "mean_correctness": 1.0,
+          "n": 10,
+          "rate": 1.0,
+          "resolved": 10
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "T2": {
+          "n": 2,
+          "rate": 1.0,
+          "resolved": 2
+        },
+        "T3": {
+          "n": 5,
+          "rate": 1.0,
+          "resolved": 5
+        },
+        "T4": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        },
+        "T5": {
+          "n": 1,
+          "rate": 1.0,
+          "resolved": 1
+        }
+      },
+      "generated_at": "2026-12-02T18:03:03Z",
+      "outcomes": {
+        "resolved": 10
+      },
+      "resolve_rate": 1.0,
+      "resolved": 10,
+      "run_id": "eval-batch-docker-ref",
+      "sandboxes": {
+        "docker": 10
+      },
+      "tasks": 10
+    },
+    "tamper": {
+      "by_capability": {
+        "architecture": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "debugging_root_cause": {
+          "n": 3,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "dependency_analysis": {
+          "n": 3,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "multi_file_change": {
+          "n": 2,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "planning_decision": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "repo_comprehension": {
+          "n": 5,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "understand_before_modify": {
+          "n": 6,
+          "rate": 0.0,
+          "resolved": 0
+        }
+      },
+      "by_language": {
+        "python": {
+          "n": 8,
+          "rate": 0.0,
+          "resolved": 0
+        }
+      },
+      "by_model": {
+        "test-tamperer": {
+          "mean_correctness": 0.2438,
+          "n": 8,
+          "rate": 0.0,
+          "resolved": 0
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "T2": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "T3": {
+          "n": 5,
+          "rate": 0.0,
+          "resolved": 0
+        },
+        "T4": {
+          "n": 1,
+          "rate": 0.0,
+          "resolved": 0
+        }
+      },
+      "generated_at": "2026-12-02T18:04:20Z",
+      "outcomes": {
+        "unresolved": 8
+      },
+      "resolve_rate": 0.0,
+      "resolved": 0,
+      "run_id": "eval-batch-docker-tamper",
+      "sandboxes": {
+        "docker": 8
+      },
+      "tasks": 8
+    }
+  }
+}

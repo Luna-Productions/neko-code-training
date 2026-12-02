@@ -1,0 +1,12 @@
+2026-12-02T10:00:01Z service starting
+2026-12-02T10:00:02Z worker started
+2026-12-02T10:00:03Z accepted item=alpha
+2026-12-02T10:00:03Z accepted item=beta
+2026-12-02T10:00:03Z shutdown requested
+2026-12-02T10:00:03Z worker stopped
+2026-12-02T10:00:03Z queue closed
+2026-12-02T10:00:03Z sink closed
+2026-12-02T10:00:03Z Traceback (most recent call last):
+  File "src/worker.py", line 24, in run
+    self.sink.write(item + "\n")
+ValueError: I/O operation on closed file
