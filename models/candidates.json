@@ -39,9 +39,9 @@
       "family": "qwen2.5-coder",
       "params_b": 3.1,
       "context_tokens": 32768,
-      "license": "Apache-2.0",
-      "license_verified": false,
-      "license_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct",
+      "license": "Qwen Research License",
+      "license_verified": true,
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE",
       "quantization": [
         "4bit",
         "8bit",
@@ -63,7 +63,7 @@
         "javascript"
       ],
       "gated": false,
-      "notes": "Likely sweet spot for a 16 GB free-tier session."
+      "notes": "Non-commercial Qwen Research License; exclude unless a separate commercial licence is obtained."
     },
     {
       "id": "qwen2.5-coder-7b-instruct",
