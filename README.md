@@ -78,8 +78,9 @@ python experiments/tools/validate_runs.py --summary experiments/registry.jsonl
 # Probe this machine (on Colab or Kaggle, run the same command)
 python platforms/probe_env.py --append-matrix platforms/CAPABILITY_MATRIX.md
 
-# Tests
+# Tests and lint
 python -m unittest discover -s tests -v
+python -m ruff check .
 ```
 
 ## Run the infrastructure
