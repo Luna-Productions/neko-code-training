@@ -112,7 +112,7 @@ def run(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             start_new_session=True,
-            preexec_fn=_apply_limits(limits) if apply_limits else None,
+            preexec_fn=_apply_limits(limits) if apply_limits else None,  # noqa: PLW1509 - rlimits must apply before exec
         )
     except FileNotFoundError:
         return Result(argv, 127, "", f"executable not found: {argv[0]}", 0.0)

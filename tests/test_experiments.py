@@ -77,6 +77,7 @@ def run_validator(records: list[dict], *extra: str) -> tuple[int, str]:
             [sys.executable, str(VALIDATOR), *extra, str(path)],
             capture_output=True,
             text=True,
+            check=False,
         )
         return proc.returncode, proc.stdout + proc.stderr
 
@@ -113,7 +114,7 @@ class TestSchema(unittest.TestCase):
 class TestRegistry(unittest.TestCase):
     def test_repository_registry_is_clean(self):
         proc = subprocess.run(
-            [sys.executable, str(VALIDATOR), str(REGISTRY)], capture_output=True, text=True
+            [sys.executable, str(VALIDATOR), str(REGISTRY)], capture_output=True, text=True, check=False
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 

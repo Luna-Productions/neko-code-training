@@ -27,13 +27,13 @@ RULES = [
 ]
 
 PATH_RULES = [
-    ("model weight or checkpoint payload", re.compile(r"\.(?:safetensors|ckpt|pt|pth|gguf|onnx|h5|pkl|bin)$", re.I)),
+    ("model weight or checkpoint payload", re.compile(r"\.(?:safetensors|ckpt|pt|pth|gguf|onnx|h5|pkl|bin)$", re.IGNORECASE)),
     (
         "tokenizer payload",
         re.compile(
             r"(?:^|/)(?:tokenizer(?:\.json|\.model)?|vocab\.json|merges\.txt|"
             r"special_tokens_map\.json|tokenizer_config\.json)$",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
 ]

@@ -51,7 +51,7 @@ def run_one(task: Task, sub: Submission, cfg: RunConfig, workdir: Path) -> dict:
 
     try:
         ws = workspace.prepare(task, workdir, allow_network=cfg.allow_network)
-    except Exception as exc:  # workspace failures are infrastructure errors, not model failures
+    except Exception as exc:  # noqa: BLE001 - workspace failures are infrastructure errors, not model failures
         record.update(
             {
                 "outcome": "error",

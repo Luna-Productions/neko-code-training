@@ -231,6 +231,7 @@ class TestDocsChecker(unittest.TestCase):
             [sys.executable, str(REPO / "scripts" / "check_docs.py"), "--root", str(REPO)],
             capture_output=True,
             text=True,
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -244,6 +245,7 @@ class TestDocsChecker(unittest.TestCase):
                 [sys.executable, str(REPO / "scripts" / "check_docs.py"), "--root", str(root)],
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(result.returncode, 1)
             self.assertIn("missing link target", result.stdout)
@@ -258,6 +260,7 @@ class TestDocsChecker(unittest.TestCase):
                 [sys.executable, str(REPO / "scripts" / "check_docs.py"), "--root", str(root)],
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(result.returncode, 1)
             self.assertIn("missing anchor", result.stdout)

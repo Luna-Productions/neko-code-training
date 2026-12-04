@@ -24,7 +24,7 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 PACKAGES = (
@@ -48,7 +48,7 @@ def detect_platform() -> str:
         import google.colab  # noqa: F401
 
         return "colab"
-    except Exception:
+    except ImportError:
         pass
     if os.environ.get("COLAB_RELEASE_TAG") or os.environ.get("COLAB_GPU"):
         return "colab"
@@ -131,7 +131,7 @@ def package_versions() -> dict:
 def torch_details() -> dict | None:
     try:
         import torch
-    except Exception:
+    except (ImportError, OSError):
         return None
     info = {
         "version": torch.__version__,
@@ -155,7 +155,7 @@ def matmul_benchmark(size: int = 2048, iters: int = 20) -> dict | None:
     """Rough effective TFLOPS for fp16 matmul, to compare accelerators across sessions."""
     try:
         import torch
-    except Exception:
+    except (ImportError, OSError):
         return None
     if not torch.cuda.is_available():
         return None
@@ -183,7 +183,7 @@ def matmul_benchmark(size: int = 2048, iters: int = 20) -> dict | None:
 def build_report(args: argparse.Namespace) -> dict:
     report = {
         "probe_version": "1",
-        "probed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "probed_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "platform": detect_platform(),
         "python": sys.version.split()[0],
         "kernel": platform.release(),

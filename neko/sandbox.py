@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import os
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from neko import proc
@@ -92,7 +92,7 @@ class Sandbox:
     backend: str
     image: str = "python:3.13-slim"
     network: bool = False
-    limits: Limits = Limits()
+    limits: Limits = field(default_factory=Limits)
     cpu_limit: float = 1.0
     memory_mb: int = 2048
 

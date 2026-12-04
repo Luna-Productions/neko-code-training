@@ -23,6 +23,7 @@ python -m neko.regression coverage
 python scripts/check_docs.py
 python scripts/check_restricted.py
 python scripts/make_fixture_submissions.py --check
+python -m ruff check .
 python platforms/probe_env.py --append-matrix platforms/CAPABILITY_MATRIX.md
 ```
 

@@ -1,0 +1,3 @@
+target-version = "py311"
+# Fixtures contain deliberately broken code; notebooks are generated artifacts.
+extend-exclude = ["benchmarks/fixtures", "notebooks"]

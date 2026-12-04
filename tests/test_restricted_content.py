@@ -17,6 +17,7 @@ def run(root: Path) -> subprocess.CompletedProcess[str]:
         [sys.executable, str(SCRIPT), "--root", str(root)],
         capture_output=True,
         text=True,
+        check=False,
     )
 
 

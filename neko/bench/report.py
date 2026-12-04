@@ -65,8 +65,10 @@ def markdown(summary: dict, records: list[dict]) -> str:
     lines = [
         f"# NekoBench run `{summary.get('run_id')}`",
         "",
-        f"Generated {summary.get('generated_at')}. {summary['tasks']} task runs, "
-        f"{summary['resolved']} resolved (rate {summary['resolve_rate']}).",
+        (
+            f"Generated {summary.get('generated_at')}. {summary['tasks']} task runs, "
+            f"{summary['resolved']} resolved (rate {summary['resolve_rate']})."
+        ),
         "",
         "## Outcomes",
         "",

@@ -158,7 +158,7 @@ def from_probe(path: Path) -> Environment:
     """
     report = jsonio.read_json(path)  # type: ignore[assignment]
     if not isinstance(report, dict):
-        raise ValueError(f"probe report is not a JSON object: {path}")
+        raise ValueError(f"probe report is not a JSON object: {path}")  # noqa: TRY004 - document validation error, not a Python type error
     gpu = _probe_gpu(report)
     kind = str(report.get("platform") or "local")
     home = default_home(kind)

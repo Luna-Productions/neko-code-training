@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 
 from neko import jsonio, paths
-from neko.bench import report, runner, tasks as taskmod, workspace
+from neko.bench import report, runner, workspace
+from neko.bench import tasks as taskmod
 from neko.bench.verify import CommandError
 from neko.sandbox import SandboxError, describe, select
 

@@ -26,7 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from neko.teachers.policy import teacher_errors  # noqa: E402
+from neko.teachers.policy import teacher_errors
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schema" / "record.schema.json"
 
@@ -51,11 +51,9 @@ def load_schema() -> dict:
 def normalise_repo(url: str) -> str:
     u = url.strip().lower()
     for prefix in ("https://", "http://"):
-        if u.startswith(prefix):
-            u = u[len(prefix):]
+        u = u.removeprefix(prefix)
     u = u.rstrip("/")
-    if u.endswith(".git"):
-        u = u[: -len(".git")]
+    u = u.removesuffix(".git")
     return u
 
 

@@ -64,7 +64,7 @@ def parse_ts(value) -> datetime | None:
     if not isinstance(value, str):
         return None
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return datetime.fromisoformat(value)
     except ValueError:
         return None
 
@@ -178,7 +178,7 @@ def summarise(records: list[dict]) -> None:
         print(
             f"{rec.get('run_id', '?'):<10} {rec.get('stage', '?'):<6} {rec.get('kind', '?'):<7} "
             f"{rec.get('platform', '?'):<7} {str(rec.get('accelerator', '?'))[:22]:<22} "
-            f"{str(rec.get('verdict', '-')):<8} {delta}"
+            f"{rec.get('verdict', '-')!s:<8} {delta}"
         )
 
 

@@ -20,9 +20,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from neko import paths  # noqa: E402
-from neko.bench import workspace  # noqa: E402
-from neko.bench.tasks import load  # noqa: E402
+from neko import paths
+from neko.bench import workspace
+from neko.bench.tasks import load
 
 OUT = paths.REPO_ROOT / "benchmarks" / "submissions"
 

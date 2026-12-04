@@ -66,9 +66,8 @@ class TestTaskValidation(unittest.TestCase):
         self.assertIsNone(task.local_repo())
         errors, _ = tasks.validate([task])
         self.assertTrue(any("local_path must stay" in e for e in errors))
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(workspace.WorkspaceError):
-                workspace.prepare(task, Path(tmp) / "ws")
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(workspace.WorkspaceError):
+            workspace.prepare(task, Path(tmp) / "ws")
 
 
 class TestWorkspaceAndPatch(unittest.TestCase):
@@ -272,7 +271,7 @@ class TestEndToEnd(unittest.TestCase):
         self.assertTrue(all(r["outcome"] == "unresolved" for r in records))
 
     def test_diagnosis_submission_resolves_without_patch(self):
-        records, summary, _ = self._run("reference.jsonl", "t-diagnosis")
+        records, _, _ = self._run("reference.jsonl", "t-diagnosis")
         record = next(r for r in records if r["task_id"] == "neko-t5-0006")
         self.assertEqual(record["outcome"], "resolved")
         self.assertTrue(record["score"]["resolved"])
@@ -407,6 +406,7 @@ class TestFixtureSubmissions(unittest.TestCase):
             capture_output=True,
             text=True,
             cwd=REPO,
+            check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

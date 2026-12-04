@@ -69,6 +69,8 @@ jobs:
           python-version: "3.13"
       - name: Compile every module
         run: python -m compileall -q neko datasets platforms experiments scripts tests
+      - name: Lint Python
+        run: python -m ruff check .
       - name: No shell=True in the codebase
         run: |
           if grep -rn "shell=True" --include="*.py" neko datasets platforms experiments scripts tests; then
