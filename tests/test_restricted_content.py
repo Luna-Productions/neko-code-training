@@ -55,6 +55,26 @@ class TestRestrictedContent(unittest.TestCase):
             self.assertIn("credential-like token", result.stdout)
             self.assertNotIn(secret, result.stdout + result.stderr)
 
+    def test_weight_payload_is_detected_by_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "model.safetensors").write_bytes(b"not a real checkpoint")
+            result = run(Path(tmp))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("model weight or checkpoint payload", result.stdout)
+
+    def test_tokenizer_payload_is_detected_by_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "tokenizer.json").write_text("{}\n", encoding="utf-8")
+            result = run(Path(tmp))
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("tokenizer payload", result.stdout)
+
+    def test_documentation_named_tokenizer_is_not_a_payload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "tokenizer.md").write_text("# Tokenizer policy\n", encoding="utf-8")
+            result = run(Path(tmp))
+            self.assertEqual(result.returncode, 0, result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

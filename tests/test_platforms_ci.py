@@ -67,6 +67,36 @@ class TestRuntime(unittest.TestCase):
             self.assertEqual(env.ram_gb, 13.0)
             self.assertTrue(env.has_gpu)
 
+    def test_from_probe_accepts_the_current_probe_shape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "probe.json"
+            jsonio.write_json(
+                probe,
+                {
+                    "platform": "local",
+                    "gpu": [],
+                    "memory": {"total_gb": 15.62, "available_gb": 13.33},
+                    "disk": {"free_gb": 26.13, "total_gb": 26.24},
+                    "python": "3.13.15",
+                    "probed_at": "2026-12-04T17:45:59+00:00",
+                },
+            )
+            env = runtime.from_probe(probe)
+            self.assertEqual(env.kind, "local")
+            self.assertIsNone(env.gpu)
+            self.assertIsNone(env.vram_gb)
+            self.assertEqual(env.ram_gb, 15.62)
+            self.assertEqual(env.disk_free_gb, 26.13)
+            self.assertEqual(env.python, "3.13.15")
+            self.assertEqual(env.probed_at, "2026-12-04T17:45:59+00:00")
+
+    def test_from_probe_rejects_a_non_object_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "probe.json"
+            jsonio.write_json(probe, [])
+            with self.assertRaises(ValueError):
+                runtime.from_probe(probe)
+
 
 class TestCheckpointStore(unittest.TestCase):
     def test_save_list_verify_and_tamper_detection(self):
@@ -105,6 +135,21 @@ class TestCheckpointStore(unittest.TestCase):
             for name in ("../escape.bin", "manifest.json", "state.json", ".", ".."):
                 with self.assertRaises(store.StoreError):
                     cs.save(src, name)
+
+    def test_symlink_target_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            store_dir = root / "store"
+            store_dir.mkdir()
+            outside = root / "outside.bin"
+            outside.write_bytes(b"original")
+            (store_dir / "link.bin").symlink_to(outside)
+            source = root / "source.bin"
+            source.write_bytes(b"new")
+            cs = store.CheckpointStore(store_dir)
+            with self.assertRaises(store.StoreError):
+                cs.save(source, "link.bin")
+            self.assertEqual(outside.read_bytes(), b"original")
 
     def test_manifest_path_escape_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

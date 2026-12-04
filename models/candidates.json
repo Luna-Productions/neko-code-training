@@ -32,7 +32,8 @@
         "javascript"
       ],
       "gated": false,
-      "notes": "Smallest viable SFT target; fits an 8 GB session at 4-bit."
+      "notes": "Smallest viable SFT target; fits an 8 GB session at 4-bit.",
+      "training_allowed": false
     },
     {
       "id": "qwen2.5-coder-3b-instruct",
@@ -63,7 +64,8 @@
         "javascript"
       ],
       "gated": false,
-      "notes": "Non-commercial Qwen Research License; exclude unless a separate commercial licence is obtained."
+      "notes": "Non-commercial Qwen Research License; exclude unless a separate commercial licence is obtained.",
+      "training_allowed": false
     },
     {
       "id": "qwen2.5-coder-7b-instruct",
@@ -94,7 +96,8 @@
         "javascript"
       ],
       "gated": false,
-      "notes": "Reference point for capability; QLoRA only on 16 GB."
+      "notes": "Reference point for capability; QLoRA only on 16 GB.",
+      "training_allowed": false
     },
     {
       "id": "qwen2.5-coder-14b-instruct",
@@ -125,7 +128,8 @@
         "javascript"
       ],
       "gated": false,
-      "notes": "Needs a 24 GB+ session; evaluation only on free tiers."
+      "notes": "Needs a 24 GB+ session; evaluation only on free tiers.",
+      "training_allowed": false
     },
     {
       "id": "deepseek-coder-6.7b-instruct",
@@ -156,7 +160,8 @@
         "javascript"
       ],
       "gated": false,
-      "notes": "Older generation; include only if it beats Qwen at equal size."
+      "notes": "Older generation; include only if it beats Qwen at equal size.",
+      "training_allowed": false
     },
     {
       "id": "starcoder2-3b",
@@ -190,7 +195,8 @@
         "lua"
       ],
       "gated": false,
-      "notes": "Base model, not instruction tuned: requires SFT before it can follow a protocol."
+      "notes": "Base model, not instruction tuned: requires SFT before it can follow a protocol.",
+      "training_allowed": false
     },
     {
       "id": "codellama-7b-instruct",
@@ -221,7 +227,8 @@
         "javascript"
       ],
       "gated": true,
-      "notes": "Gated download and a custom licence with redistribution limits; check before any use."
+      "notes": "Gated download and a custom licence with redistribution limits; check before any use.",
+      "training_allowed": false
     }
   ]
 }

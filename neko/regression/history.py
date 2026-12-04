@@ -9,12 +9,21 @@ instead of producing a confident verdict.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from neko import jsonio, paths
 
 REGRESSION_THRESHOLD_PP = 2.0
 MIN_TASKS_PER_CAPABILITY = 5
+CHECKPOINT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def checkpoint_path(history_dir: Path, checkpoint: str) -> Path:
+    """Resolve a checkpoint history file without allowing path traversal."""
+    if not CHECKPOINT_NAME.fullmatch(checkpoint) or checkpoint in {".", ".."}:
+        raise ValueError(f"invalid checkpoint name: {checkpoint!r}")
+    return history_dir / f"{checkpoint}.json"
 
 
 def summarise_run(run_dir: Path) -> dict:
@@ -46,7 +55,7 @@ def record(checkpoint: str, run_dir: Path, history_dir: Path | None = None) -> P
     history_dir.mkdir(parents=True, exist_ok=True)
     payload = summarise_run(run_dir)
     payload["checkpoint"] = checkpoint
-    path = history_dir / f"{checkpoint}.json"
+    path = checkpoint_path(history_dir, checkpoint)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 

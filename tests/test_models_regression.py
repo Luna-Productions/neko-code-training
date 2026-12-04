@@ -35,6 +35,23 @@ class TestRegistry(unittest.TestCase):
         errors, _ = registry.validate([registry.Candidate(raw)])
         self.assertTrue(any("context_tokens" in e for e in errors))
 
+    def test_malformed_numeric_fields_are_errors_not_exceptions(self):
+        raw = dict(registry.load()[0].raw)
+        raw["params_b"] = "not-a-number"
+        raw["context_tokens"] = "not-an-integer"
+        errors, _ = registry.validate([registry.Candidate(raw)])
+        self.assertTrue(any("params_b must be numeric" in e for e in errors), errors)
+        self.assertTrue(any("context_tokens must be an integer" in e for e in errors), errors)
+
+    def test_non_deepseek_candidate_cannot_be_training_allowed(self):
+        raw = dict(registry.load()[0].raw)
+        raw["training_allowed"] = True
+        errors, _ = registry.validate([registry.Candidate(raw)])
+        self.assertTrue(any("DeepSeek family" in e for e in errors), errors)
+
+    def test_no_candidate_is_training_allowed_before_d1(self):
+        self.assertTrue(all(not cand.training_allowed for cand in registry.load()))
+
 
 class TestMemory(unittest.TestCase):
     def test_weights_scale_with_precision_and_size(self):
@@ -183,6 +200,18 @@ class TestHistory(unittest.TestCase):
         result = history.compare(base, cand)
         statuses = {row["capability"]: row["status"] for row in result["rows"]}
         self.assertEqual(statuses["x"], "not_comparable")
+
+    def test_checkpoint_name_cannot_escape_history_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = root / "run"
+            run.mkdir()
+            jsonio.write_jsonl(run / "results.jsonl", [{"capabilities": ["x"], "score": {"resolved": True}}])
+            history_dir = root / "history"
+            history_dir.mkdir()
+            with self.assertRaises(ValueError):
+                history.record("../escape", run, history_dir)
+            self.assertFalse((root / "escape.json").exists())
 
 
 if __name__ == "__main__":

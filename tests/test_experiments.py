@@ -178,6 +178,11 @@ class TestTrainingGates(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("[E7]", out)
 
+    def test_negative_seed_is_rejected(self):
+        code, out = run_validator([probe_run(), training_run(seed=-1)])
+        self.assertEqual(code, 1)
+        self.assertIn("[E1]", out)
+
 
 class TestRegistryIntegrity(unittest.TestCase):
     def test_duplicate_run_id_is_rejected(self):
@@ -203,6 +208,18 @@ class TestRegistryIntegrity(unittest.TestCase):
     def test_non_training_run_needs_no_baseline(self):
         code, out = run_validator([probe_run()])
         self.assertEqual(code, 0, out)
+
+    def test_malformed_eval_block_is_reported_without_a_traceback(self):
+        code, out = run_validator([probe_run(), training_run(eval=[])])
+        self.assertEqual(code, 1, out)
+        self.assertIn("[E1]", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_malformed_supersedes_is_reported_without_a_traceback(self):
+        code, out = run_validator([probe_run(), training_run(supersedes=["R-000001"])])
+        self.assertEqual(code, 1, out)
+        self.assertIn("[E1]", out)
+        self.assertNotIn("Traceback", out)
 
 
 if __name__ == "__main__":

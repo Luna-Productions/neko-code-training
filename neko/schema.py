@@ -34,7 +34,7 @@ def errors(record: object, schema: dict) -> list[str]:
     """Return human-readable schema errors for one record."""
     validator = _validator(schema)
     out = []
-    for err in sorted(validator.iter_errors(record), key=lambda e: list(e.path)):
+    for err in sorted(validator.iter_errors(record), key=lambda e: tuple(str(p) for p in e.path)):
         where = "/".join(str(p) for p in err.path) or "(root)"
         out.append(f"{where}: {err.message}")
     return out

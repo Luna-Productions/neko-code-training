@@ -74,6 +74,10 @@ class CheckpointStore:
             raise StoreError(f"checkpoint not found: {source}")
         name = self._checked_name(name)
         target = self.root / name
+        if target.is_symlink():
+            raise StoreError(f"checkpoint target is a symlink: {name!r}")
+        if target.exists() and not target.is_file():
+            raise StoreError(f"checkpoint target is not a regular file: {name!r}")
         shutil.copy2(source, target)
         entry = Entry(
             name=name,

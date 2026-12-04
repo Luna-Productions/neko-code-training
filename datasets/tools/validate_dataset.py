@@ -79,7 +79,7 @@ def check_record(rec: dict, schema: dict, validator_cls) -> tuple[list, list]:
     if "__parse_error__" in rec:
         return [("JSON_PARSE", rec["__parse_error__"])], []
 
-    for err in sorted(validator_cls(schema).iter_errors(rec), key=lambda e: list(e.path)):
+    for err in sorted(validator_cls(schema).iter_errors(rec), key=lambda e: tuple(str(p) for p in e.path)):
         where = "/".join(str(p) for p in err.path) or "<root>"
         violations.append(("SCHEMA", f"{where}: {err.message}"))
     if violations:
@@ -208,19 +208,29 @@ def build_manifest(paths: list[Path], records: list[dict]) -> dict:
         "sha256": digest.hexdigest(),
         "record_count": len(records),
         "tokens": sum(r.get("tokens", 0) for r in records),
-        "family_mix": dict(sorted(Counter(r["family"] for r in records).items())),
+        "family_mix": dict(sorted(Counter(r.get("family", "unknown") for r in records).items())),
         "language_mix": dict(
             sorted(Counter(l for r in records for l in r.get("languages", [])).items())
         ),
         "difficulty_mix": dict(
-            sorted((str(k), v) for k, v in Counter(r["difficulty"] for r in records).items())
+            sorted((str(k), v) for k, v in Counter(r.get("difficulty") for r in records).items())
         ),
-        "split_mix": dict(sorted(Counter(r["split"] for r in records).items())),
+        "split_mix": dict(sorted(Counter(r.get("split", "unknown") for r in records).items())),
         "license_class_mix": dict(
-            sorted(Counter(r["repository"]["license_class"] for r in records).items())
+            sorted(
+                Counter(
+                    (r.get("repository") or {}).get("license_class", "unknown")
+                    for r in records
+                ).items()
+            )
         ),
         "verification_mix": dict(
-            sorted(Counter(r["verification"]["signal"] for r in records).items())
+            sorted(
+                Counter(
+                    (r.get("verification") or {}).get("signal", "unknown")
+                    for r in records
+                ).items()
+            )
         ),
     }
 
@@ -263,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
 
     violations.extend(check_corpus(records, args.check_splits))
 
-    manifest = build_manifest(args.paths, records) if records else None
+    manifest = build_manifest(args.paths, records) if records and not violations else None
     if args.manifest and manifest:
         args.manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 

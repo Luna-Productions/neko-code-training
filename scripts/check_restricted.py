@@ -26,13 +26,30 @@ RULES = [
     ("private key", re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----")),
 ]
 
+PATH_RULES = [
+    ("model weight or checkpoint payload", re.compile(r"\.(?:safetensors|ckpt|pt|pth|gguf|onnx|h5|pkl|bin)$", re.I)),
+    (
+        "tokenizer payload",
+        re.compile(
+            r"(?:^|/)(?:tokenizer(?:\.json|\.model)?|vocab\.json|merges\.txt|"
+            r"special_tokens_map\.json|tokenizer_config\.json)$",
+            re.I,
+        ),
+    ),
+]
 
-def iter_text_files(root: Path):
+
+def iter_files(root: Path):
     for path in sorted(root.rglob("*")):
         if not path.is_file():
             continue
         if any(part in SKIP_DIRS for part in path.parts):
             continue
+        yield path
+
+
+def iter_text_files(root: Path):
+    for path in iter_files(root):
         try:
             if path.stat().st_size > MAX_BYTES:
                 continue
@@ -43,6 +60,11 @@ def iter_text_files(root: Path):
 
 def check(root: Path) -> list[str]:
     findings: list[str] = []
+    for path in iter_files(root):
+        rel = path.relative_to(root).as_posix()
+        for rule, pattern in PATH_RULES:
+            if pattern.search(rel):
+                findings.append(f"{rel}: {rule}")
     for path, text in iter_text_files(root):
         rel = path.relative_to(root).as_posix()
         for line_no, line in enumerate(text.splitlines(), start=1):

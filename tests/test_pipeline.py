@@ -250,6 +250,30 @@ class PolicyViolationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("JSON_PARSE", result.stdout)
 
+    def test_invalid_record_with_manifest_fails_cleanly(self):
+        rec = base_record()
+        del rec["family"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "records.jsonl"
+            manifest = Path(tmp) / "manifest.json"
+            path.write_text(json.dumps(rec) + "\n", encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "datasets/tools/validate_dataset.py"),
+                    str(path),
+                    "--manifest",
+                    str(manifest),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("SCHEMA", result.stdout)
+            self.assertNotIn("Traceback", result.stdout + result.stderr)
+            self.assertFalse(manifest.exists())
+
 
 class ProbeTests(unittest.TestCase):
     def test_report_has_required_sections(self):

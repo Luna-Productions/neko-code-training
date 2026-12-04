@@ -55,15 +55,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "record":
         try:
             path = history.record(args.checkpoint, args.run_dir, args.history_dir)
-        except FileNotFoundError as exc:
+        except (FileNotFoundError, ValueError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
         print(f"recorded {args.checkpoint} -> {path}")
         return 0
 
     if args.command == "compare":
-        base_path = args.history_dir / f"{args.baseline}.json"
-        cand_path = args.history_dir / f"{args.candidate}.json"
+        try:
+            base_path = history.checkpoint_path(args.history_dir, args.baseline)
+            cand_path = history.checkpoint_path(args.history_dir, args.candidate)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         for path in (base_path, cand_path):
             if not path.is_file():
                 print(f"error: no history for {path.stem}", file=sys.stderr)
@@ -77,7 +81,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if result["blocked"] else 0
 
     if args.command == "show":
-        path = args.history_dir / f"{args.checkpoint}.json"
+        try:
+            path = history.checkpoint_path(args.history_dir, args.checkpoint)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         if not path.is_file():
             print(f"error: no history for {args.checkpoint}", file=sys.stderr)
             return 2

@@ -109,6 +109,20 @@ class TestWorkspaceAndPatch(unittest.TestCase):
         self.assertTrue(patch.is_test_path("pkg/__tests__/a.js"))
         self.assertFalse(patch.is_test_path("src/pagination.py"))
 
+    def test_patch_cannot_escape_the_workspace(self):
+        task = _tasks()["neko-t1-0001"]
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = workspace.prepare(task, Path(tmp) / "ws")
+            info = patch.apply(
+                "diff --git a/../escape.py b/../escape.py\n"
+                "--- a/../escape.py\n+++ b/../escape.py\n"
+                "@@ -0,0 +1 @@\n+escaped\n",
+                ws.root,
+            )
+            self.assertFalse(info.applied)
+            self.assertTrue(info.error)
+            self.assertFalse((Path(tmp) / "escape.py").exists())
+
     def test_plain_unified_diff_headers_are_parsed(self):
         text = "--- src/a.py\n+++ src/a.py\n@@ -1 +1 @@\n-x\n+y\n"
         self.assertEqual(patch.touched_files(text), ["src/a.py"])

@@ -126,26 +126,57 @@ def detect(workdir: Path | None = None) -> Environment:
     )
 
 
-def from_probe(path: Path) -> Environment:
-    """Build an Environment from a probe_env.py report (the evidence base)."""
-    report = jsonio.read_json(path)  # type: ignore[assignment]
+def _probe_gpu(report: dict) -> dict:
     gpus = report.get("gpu") or []
-    gpu = gpus[0] if gpus else {}
-    kind = report.get("platform", "local")
+    if isinstance(gpus, dict):
+        return gpus
+    if isinstance(gpus, list) and gpus and isinstance(gpus[0], dict):
+        return gpus[0]
+    return {}
+
+
+def _probe_python(report: dict) -> str:
+    value = report.get("python")
+    if isinstance(value, dict):
+        return str(value.get("version") or "unknown")
+    return str(value) if value else "unknown"
+
+
+def _number(value) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def from_probe(path: Path) -> Environment:
+    """Build an Environment from a probe_env.py report (the evidence base).
+
+    Both the current probe shape (``gpu`` list, ``python`` string, ``probed_at``)
+    and the earlier shape (``gpu`` list of mappings, ``python`` mapping,
+    ``collected_at``) are accepted so old evidence remains readable.
+    """
+    report = jsonio.read_json(path)  # type: ignore[assignment]
+    if not isinstance(report, dict):
+        raise ValueError(f"probe report is not a JSON object: {path}")
+    gpu = _probe_gpu(report)
+    kind = str(report.get("platform") or "local")
     home = default_home(kind)
+    memory = report.get("memory") if isinstance(report.get("memory"), dict) else {}
+    disk = report.get("disk") if isinstance(report.get("disk"), dict) else {}
     return Environment(
         kind=kind,
         home=home,
         workdir=home / "work",
         checkpoint_dir=Path(os.environ.get("NEKO_CHECKPOINT_DIR", home / "checkpoints")),
         gpu=gpu.get("name"),
-        vram_gb=gpu.get("vram_gb"),
-        ram_gb=(report.get("memory") or {}).get("total_gb"),
-        disk_free_gb=(report.get("disk") or {}).get("free_gb", 0.0),
-        python=(report.get("python") or {}).get("version", "unknown"),
+        vram_gb=_number(gpu.get("vram_gb")),
+        ram_gb=_number(memory.get("total_gb")),
+        disk_free_gb=_number(disk.get("free_gb")) or 0.0,
+        python=_probe_python(report),
         session_hours=SESSION_HOURS.get(kind),
         session_hours_verified=False,
-        probed_at=report.get("collected_at", jsonio.utc_now()),
+        probed_at=str(report.get("probed_at") or report.get("collected_at") or jsonio.utc_now()),
     )
 
 

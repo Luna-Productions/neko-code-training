@@ -78,7 +78,7 @@ def check_record(rec: dict, schema: dict, validator_cls) -> tuple[list, list]:
 
     rid = rec.get("run_id", "<no run_id>")
 
-    for err in sorted(validator_cls(schema).iter_errors(rec), key=lambda e: list(e.path)):
+    for err in sorted(validator_cls(schema).iter_errors(rec), key=lambda e: tuple(str(p) for p in e.path)):
         where = "/".join(str(p) for p in err.path) or "(root)"
         violations.append(("E1", f"{rid}: {where}: {err.message}"))
 
@@ -97,10 +97,11 @@ def check_record(rec: dict, schema: dict, validator_cls) -> tuple[list, list]:
     if kind in TRAINING_KINDS:
         if not rec.get("baseline_run_id"):
             violations.append(("E3", f"{rid}: training kind '{kind}' has no baseline_run_id"))
+        eval_block = rec.get("eval") if isinstance(rec.get("eval"), dict) else {}
         for side in ("before", "after"):
-            if not rec.get("eval", {}).get(side):
+            if not eval_block.get(side):
                 violations.append(("E4", f"{rid}: training kind '{kind}' has no eval.{side}"))
-        resources = rec.get("resources") or {}
+        resources = rec.get("resources") if isinstance(rec.get("resources"), dict) else {}
         if not resources:
             violations.append(("E5", f"{rid}: training kind '{kind}' has no resources block"))
         else:
@@ -143,11 +144,11 @@ def check_registry(records: list[dict]) -> tuple[list, list]:
             seen[rid] = idx
 
         baseline = rec.get("baseline_run_id")
-        if baseline and baseline not in ids:
+        if isinstance(baseline, str) and baseline and baseline not in ids:
             violations.append(("E3", f"{rid}: baseline_run_id {baseline} is not in the registry"))
 
         sup = rec.get("supersedes")
-        if sup:
+        if isinstance(sup, str) and sup:
             if sup == rid:
                 violations.append(("E8", f"{rid}: supersedes itself"))
             elif sup not in ids:
@@ -167,8 +168,9 @@ def summarise(records: list[dict]) -> None:
     for rec in records:
         if "__parse_error__" in rec:
             continue
-        before = (rec.get("eval") or {}).get("before") or {}
-        after = (rec.get("eval") or {}).get("after") or {}
+        eval_block = rec.get("eval") if isinstance(rec.get("eval"), dict) else {}
+        before = eval_block.get("before") if isinstance(eval_block.get("before"), dict) else {}
+        after = eval_block.get("after") if isinstance(eval_block.get("after"), dict) else {}
         metric = rec.get("primary_metric")
         delta = ""
         if metric and isinstance(before.get(metric), (int, float)) and isinstance(after.get(metric), (int, float)):

@@ -27,6 +27,22 @@ class TestEnvironment(unittest.TestCase):
         self.assertTrue(result.ok, result.stderr)
         self.assertEqual(result.stdout.strip(), "ok")
 
+    def test_timeout_kills_the_process_group(self):
+        result = proc.run(
+            [sys.executable, "-c", "import time; time.sleep(5)"],
+            timeout_s=0.2,
+        )
+        self.assertTrue(result.timed_out)
+        self.assertFalse(result.ok)
+        self.assertLess(result.duration_s, 3.0)
+
+    def test_address_space_limit_is_enforced(self):
+        result = proc.run(
+            [sys.executable, "-c", "x = bytearray(3 * 1024 * 1024 * 1024)"],
+            timeout_s=10,
+        )
+        self.assertFalse(result.ok)
+
 
 if __name__ == "__main__":
     unittest.main()
