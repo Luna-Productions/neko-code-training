@@ -66,9 +66,14 @@ def iter_records(paths: list[Path]):
                 if not line.strip():
                     continue
                 try:
-                    yield path, lineno, json.loads(line)
+                    rec = json.loads(line)
                 except json.JSONDecodeError as exc:
                     yield path, lineno, {"__parse_error__": f"line {lineno}: {exc}"}
+                    continue
+                if not isinstance(rec, dict):
+                    yield path, lineno, {"__parse_error__": f"line {lineno}: expected a JSON object"}
+                    continue
+                yield path, lineno, rec
 
 
 def check_record(rec: dict, schema: dict, validator_cls) -> tuple[list, list]:
@@ -182,15 +187,21 @@ def check_corpus(records: list[dict], check_splits: bool) -> list[tuple[str, str
 
     repo_splits = defaultdict(set)
     for r in records:
-        if "repository" in r and "split" in r:
-            repo_splits[normalise_repo(r["repository"]["url"])].add(r["split"])
+        if not isinstance(r, dict):
+            continue
+        repository = r.get("repository")
+        if isinstance(repository, dict) and "url" in repository and "split" in r:
+            repo_splits[normalise_repo(repository["url"])].add(r["split"])
     for repo, splits in repo_splits.items():
         if len(splits) > 1:
             violations.append(("SPLIT_REPO_LEAK", f"{repo}: split across {sorted(splits)}"))
 
     cluster_splits = defaultdict(set)
     for r in records:
-        cluster = r.get("dedup", {}).get("near_dup_cluster")
+        if not isinstance(r, dict):
+            continue
+        dedup = r.get("dedup")
+        cluster = dedup.get("near_dup_cluster") if isinstance(dedup, dict) else None
         if cluster and "split" in r:
             cluster_splits[cluster].add(r["split"])
     for cluster, splits in cluster_splits.items():

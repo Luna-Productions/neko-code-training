@@ -62,6 +62,12 @@ class ExampleDataTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("OK: 3 records", result.stdout)
 
+    def test_non_object_record_is_reported_without_traceback(self):
+        result = run_validator([["not", "an", "object"]])
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("expected a JSON object", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_manifest_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
             manifest_path = Path(tmp) / "manifest.json"
