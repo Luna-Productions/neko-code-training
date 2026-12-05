@@ -152,6 +152,52 @@
         }
       }
     },
+    "related_repositories": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Additional pinned repositories in the same task set. Split validation treats the whole set as one cluster.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "url",
+          "commit",
+          "license",
+          "license_class"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "commit": {
+            "type": "string",
+            "minLength": 7
+          },
+          "license": {
+            "type": "string",
+            "minLength": 2
+          },
+          "license_class": {
+            "type": "string",
+            "enum": [
+              "permissive",
+              "weak_copyleft",
+              "strong_copyleft",
+              "unknown"
+            ]
+          },
+          "primary_language": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "task": {
       "type": "object",
       "additionalProperties": false,

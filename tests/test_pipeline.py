@@ -217,6 +217,32 @@ class PolicyViolationTests(unittest.TestCase):
                 del rec["provenance"][field]
                 self.assert_violation([rec], "SCHEMA")
 
+    def test_strong_copyleft_related_repository_rejected(self):
+        rec = base_record()
+        rec["related_repositories"] = [{
+            "name": "shared",
+            "url": "https://github.com/neko-code-fixtures/shared-strong-copyleft",
+            "commit": "abcdef0",
+            "license": "GPL-3.0-only",
+            "license_class": "strong_copyleft",
+        }]
+        self.assert_violation([rec], "LICENSE_COPYLEFT")
+
+    def test_related_repository_participates_in_split_leak(self):
+        records = load_records()
+        related = {
+            "name": "shared",
+            "url": "https://github.com/neko-code-fixtures/shared-contract",
+            "commit": "abcdef0",
+            "license": "MIT",
+            "license_class": "permissive",
+        }
+        records[0]["related_repositories"] = [related]
+        records[1]["related_repositories"] = [related]
+        result = run_validator(records)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("[SPLIT_REPO_LEAK]", result.stdout)
+
     def test_weak_copyleft_warning_is_strict_failure(self):
         rec = base_record()
         rec["repository"]["license_class"] = "weak_copyleft"

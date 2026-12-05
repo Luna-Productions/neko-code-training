@@ -326,6 +326,38 @@ class TestCrossRepositoryWorkspace(unittest.TestCase):
                 self.assertEqual(set(info.files), {"client/client.py", "service/api.py"})
                 self.assertEqual(set(ws.changed_files()), {"client/client.py", "service/api.py"})
 
+    def test_multi_repo_primary_repository_requires_name(self):
+        with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
+            client, service = self._fixture(Path(fixture_tmp))
+            raw = self._raw(client, service)
+            raw["repository"].pop("name")
+            errors, _ = tasks.validate([_inline(raw)])
+            self.assertTrue(any("require repository.name" in e for e in errors), errors)
+
+    def test_duplicate_repository_names_are_rejected(self):
+        with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
+            client, service = self._fixture(Path(fixture_tmp))
+            raw = self._raw(client, service)
+            raw["related_repositories"][0]["name"] = "client"
+            errors, _ = tasks.validate([_inline(raw)])
+            self.assertTrue(any("repository names must be unique" in e for e in errors), errors)
+
+    def test_related_local_path_outside_repository_is_rejected(self):
+        with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
+            client, service = self._fixture(Path(fixture_tmp))
+            raw = self._raw(client, service)
+            raw["related_repositories"][0]["local_path"] = "../outside"
+            errors, _ = tasks.validate([_inline(raw)])
+            self.assertTrue(any("local_path must stay inside the repository" in e for e in errors), errors)
+
+    def test_missing_related_repository_is_rejected(self):
+        with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
+            client, service = self._fixture(Path(fixture_tmp))
+            raw = self._raw(client, service)
+            raw["related_repositories"][0]["local_path"] = "benchmarks/fixtures/does-not-exist"
+            errors, _ = tasks.validate([_inline(raw)])
+            self.assertTrue(any("local_path does not exist" in e for e in errors), errors)
+
     def test_cross_repo_capability_requires_related_repository(self):
         with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
             client, service = self._fixture(Path(fixture_tmp))

@@ -172,6 +172,8 @@ def validate(tasks: list[Task], *, require_runnable: bool = False) -> tuple[list
             errors.append(f"{task.id}: repository names must be unique: {names}")
         has_related = bool(task.related_repositories)
         has_cross_repo = "cross_repo_context" in task.capabilities
+        if has_related and not task.repo.get("name"):
+            errors.append(f"{task.id}: multi-repository tasks require repository.name")
         if has_related and not has_cross_repo:
             errors.append(f"{task.id}: related_repositories requires the cross_repo_context capability")
         if has_cross_repo and not has_related:

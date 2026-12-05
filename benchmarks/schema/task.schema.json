@@ -5,6 +5,24 @@
   "description": "One benchmark task. See public-docs/benchmarks.md.",
   "type": "object",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "related_repositories"
+        ]
+      },
+      "then": {
+        "properties": {
+          "repository": {
+            "required": [
+              "name"
+            ]
+          }
+        }
+      }
+    }
+  ],
   "required": [
     "id",
     "schema_version",

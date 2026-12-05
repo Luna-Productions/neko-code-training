@@ -48,6 +48,12 @@ def load_schema() -> dict:
     return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 
 
+def repository_urls(rec: dict) -> list[str]:
+    related = rec.get("related_repositories")
+    repositories = [rec.get("repository"), *(related if isinstance(related, list) else [])]
+    return [repo["url"] for repo in repositories if isinstance(repo, dict) and "url" in repo]
+
+
 def normalise_repo(url: str) -> str:
     u = url.strip().lower()
     for prefix in ("https://", "http://"):
@@ -127,17 +133,19 @@ def check_record(rec: dict, schema: dict, validator_cls) -> tuple[list, list]:
     if ver["signal"] == "none" and rec["difficulty"] >= 4:
         warnings.append(("VERIFY_WEAK", f"{rid}: difficulty {rec['difficulty']} with no signal"))
 
-    # G3 licence posture (D11)
-    lclass = rec["repository"]["license_class"]
+    # G3 licence posture (D11), applied to every repository in the set.
     redist = rec["license"]["redistribution"]
-    if lclass == "unknown":
-        violations.append(("LICENSE_UNKNOWN", f"{rid}: unclassified licence"))
-    if lclass == "strong_copyleft" and redist == "allowed":
-        violations.append(
-            ("LICENSE_COPYLEFT", f"{rid}: strong copyleft must not be redistributed verbatim")
-        )
-    if lclass == "weak_copyleft" and redist == "allowed" and not rec.get("quality", {}).get("notes"):
-        warnings.append(("LICENSE_WEAK_COPYLEFT", f"{rid}: weak copyleft redistribution needs a note"))
+    for repository in [rec["repository"], *rec.get("related_repositories", [])]:
+        lclass = repository["license_class"]
+        label = repository.get("name") or repository.get("url", "repository")
+        if lclass == "unknown":
+            violations.append(("LICENSE_UNKNOWN", f"{rid}/{label}: unclassified licence"))
+        if lclass == "strong_copyleft" and redist == "allowed":
+            violations.append(
+                ("LICENSE_COPYLEFT", f"{rid}/{label}: strong copyleft must not be redistributed verbatim")
+            )
+        if lclass == "weak_copyleft" and redist == "allowed" and not rec.get("quality", {}).get("notes"):
+            warnings.append(("LICENSE_WEAK_COPYLEFT", f"{rid}/{label}: weak copyleft redistribution needs a note"))
 
     # G4/G5 scan
     for key in ("secret_status", "pii_status"):
@@ -187,9 +195,9 @@ def check_corpus(records: list[dict], check_splits: bool) -> list[tuple[str, str
     for r in records:
         if not isinstance(r, dict):
             continue
-        repository = r.get("repository")
-        if isinstance(repository, dict) and "url" in repository and "split" in r:
-            repo_splits[normalise_repo(repository["url"])].add(r["split"])
+        if "split" in r:
+            for url in repository_urls(r):
+                repo_splits[normalise_repo(url)].add(r["split"])
     for repo, splits in repo_splits.items():
         if len(splits) > 1:
             violations.append(("SPLIT_REPO_LEAK", f"{repo}: split across {sorted(splits)}"))
@@ -213,7 +221,7 @@ def build_manifest(paths: list[Path], records: list[dict]) -> dict:
     for path in paths:
         digest.update(path.read_bytes())
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "sha256": digest.hexdigest(),
         "record_count": len(records),
         "tokens": sum(r.get("tokens", 0) for r in records),

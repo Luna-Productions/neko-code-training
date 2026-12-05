@@ -89,10 +89,18 @@ def prepare(task: Task, dest: Path, *, allow_network: bool = False) -> Workspace
 
 
 def _prepare_multi(task: Task, dest: Path, *, allow_network: bool) -> Workspace:
+    names: set[str] = set()
     for index, repo in enumerate(task.repositories):
         name = task.repo_name(repo, index)
+        if name in names or name in {"", ".", ".."} or "/" in name or "\\" in name:
+            raise WorkspaceError(f"{task.id}: invalid or duplicate repository name: {name!r}")
+        names.add(name)
         target = dest / name
         local = task.local_repo_for(repo)
+        if repo.get("local_path") and local is None:
+            raise WorkspaceError(
+                f"{task.id}/{name}: local_path must stay inside the repository: {repo['local_path']!r}"
+            )
         if local is not None:
             if not local.is_dir():
                 raise WorkspaceError(f"{task.id}/{name}: local fixture missing: {local}")

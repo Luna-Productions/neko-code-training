@@ -30,10 +30,16 @@ records and benchmark tasks use 1.1.
 
 A benchmark task normally has one `repository`. A cross-repository task adds
 `related_repositories`, each with a unique `name`, a pinned `base_commit`, and either a `url` or a
-repository-relative `local_path`. The workspace materialises the primary repository and every related
-repository side by side, initialises one baseline, and applies patches across the resulting tree.
+repository-relative `local_path`. When related repositories are present, the primary repository must
+also declare a `name`; the workspace materialises every repository side by side, initialises one
+baseline, and applies patches across the resulting tree.
 `cross_repo_context` requires at least one related repository; related repositories require that
 capability. Multi-file editing alone does not require a special capability.
+
+Dataset records and candidates use the same primary-plus-related shape: `repository` is the primary
+anchor and `related_repositories` is optional. The validator applies licence posture to every
+repository and treats the whole set as one split cluster, so a related repository cannot leak across
+train, validation, and test.
 
 ## Provenance
 
