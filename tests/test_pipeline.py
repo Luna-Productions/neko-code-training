@@ -92,10 +92,10 @@ class ExampleDataTests(unittest.TestCase):
         cls = jsonschema.validators.validator_for(schema)
         cls.check_schema(schema)
         tasks = [json.loads(line) for line in TASKS.read_text().splitlines() if line]
-        self.assertEqual(len(tasks), 3)
+        self.assertEqual(len(tasks), 4)
         for task in tasks:
             cls(schema).validate(task)
-        self.assertEqual({t["tier"] for t in tasks}, {1, 3, 5})
+        self.assertEqual({t["tier"] for t in tasks}, {1, 3, 4, 5})
 
 
 class PolicyViolationTests(unittest.TestCase):

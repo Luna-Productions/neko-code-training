@@ -15,7 +15,7 @@ from neko import paths
 
 CAPABILITIES = (
     "repo_comprehension",
-    "multi_file_change",
+    "cross_repo_context",
     "architecture",
     "dependency_analysis",
     "interoperability",

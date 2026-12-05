@@ -22,6 +22,19 @@ python -m neko.models validate
 Schemas are versioned. A breaking change creates a new schema version and a new migration note. The
 public examples are illustrative; they are not a training dataset.
 
+Schema 1.1 replaces the `multi_file_change` capability with `cross_repo_context`. Multi-file editing
+is now a workflow baseline rather than a capability tag. Schema 1.0 records remain historical; new
+records and benchmark tasks use 1.1.
+
+## Multi-repository tasks
+
+A benchmark task normally has one `repository`. A cross-repository task adds
+`related_repositories`, each with a unique `name`, a pinned `base_commit`, and either a `url` or a
+repository-relative `local_path`. The workspace materialises the primary repository and every related
+repository side by side, initialises one baseline, and applies patches across the resulting tree.
+`cross_repo_context` requires at least one related repository; related repositories require that
+capability. Multi-file editing alone does not require a special capability.
+
 ## Provenance
 
 Every synthetic record carries a `provenance.teacher` block with provider, model id/version,

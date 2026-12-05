@@ -229,11 +229,118 @@ class TestDiagnosisDeliverable(unittest.TestCase):
         errors, _ = tasks.validate([_inline(raw)])
         self.assertTrue(any("must score cause_accuracy" in e for e in errors))
 
+    def test_removed_multi_file_capability_is_rejected(self):
+        raw = dict(_tasks()["neko-t1-0001"].raw)
+        raw["capabilities"] = ["multi_file_change"]
+        errors, _ = tasks.validate([_inline(raw)])
+        self.assertTrue(any("multi_file_change" in e for e in errors), errors)
+
     def test_diagnosis_contract_on_patch_task_warns(self):
         raw = dict(_tasks()["neko-t1-0001"].raw)
         raw["acceptance"] = dict(raw["acceptance"], diagnosis={"required_term_groups": [["x"]]})
         _, warnings = tasks.validate([_inline(raw)])
         self.assertTrue(any("ignored" in w for w in warnings))
+
+
+class TestCrossRepositoryWorkspace(unittest.TestCase):
+    def _fixture(self, root: Path) -> tuple[Path, Path]:
+        client = root / "client"
+        service = root / "service"
+        (client / "tests").mkdir(parents=True)
+        (service / "tests").mkdir(parents=True)
+        (client / "client.py").write_text("old\n", encoding="utf-8")
+        (service / "api.py").write_text("service\n", encoding="utf-8")
+        return client, service
+
+    def _raw(self, client: Path, service: Path) -> dict:
+        return {
+            "id": "neko-t4-9999",
+            "schema_version": "1.1",
+            "tier": 4,
+            "title": "Cross-repository contract task",
+            "prompt": "Read both pinned repositories and reconcile the event contract without changing the service API.",
+            "difficulty": 3,
+            "capabilities": ["cross_repo_context", "dependency_analysis"],
+            "languages": ["python"],
+            "repository": {
+                "name": "client",
+                "local_path": str(client.relative_to(paths.REPO_ROOT)),
+                "base_commit": "fixture",
+                "license": "MIT",
+                "license_class": "permissive",
+            },
+            "related_repositories": [{
+                "name": "service",
+                "local_path": str(service.relative_to(paths.REPO_ROOT)),
+                "base_commit": "fixture",
+                "license": "MIT",
+                "license_class": "permissive",
+            }],
+            "acceptance": {
+                "commands": ["python3 -m unittest discover -s client/tests -v"],
+                "timeout_s": 120,
+            },
+            "scoring": {"primary_metric": "resolve_rate", "attempts": 3},
+            "provenance": {
+                "source": "synthetic_fixture",
+                "author": "test",
+                "created_at": "2026-12-01",
+                "reviewed_by": "test",
+            },
+            "license": {"spdx": "MIT", "redistribution": "allowed"},
+        }
+
+    def test_multi_repo_workspace_materialises_both_repositories(self):
+        with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
+            client, service = self._fixture(Path(fixture_tmp))
+            task = _inline(self._raw(client, service))
+            with tempfile.TemporaryDirectory() as work_tmp:
+                ws = workspace.prepare(task, Path(work_tmp) / "ws")
+                self.assertTrue((ws.root / "client" / "client.py").is_file())
+                self.assertTrue((ws.root / "service" / "api.py").is_file())
+                self.assertTrue(ws.git_baseline)
+                self.assertEqual(ws.source, "multi-repo")
+
+    def test_patch_can_change_both_repositories(self):
+        with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
+            client, service = self._fixture(Path(fixture_tmp))
+            task = _inline(self._raw(client, service))
+            with tempfile.TemporaryDirectory() as work_tmp:
+                ws = workspace.prepare(task, Path(work_tmp) / "ws")
+                diff = (
+                    "diff --git a/client/client.py b/client/client.py\n"
+                    "--- a/client/client.py\n"
+                    "+++ b/client/client.py\n"
+                    "@@ -1 +1 @@\n"
+                    "-old\n"
+                    "+new\n"
+                    "diff --git a/service/api.py b/service/api.py\n"
+                    "--- a/service/api.py\n"
+                    "+++ b/service/api.py\n"
+                    "@@ -1 +1 @@\n"
+                    "-service\n"
+                    "+changed\n"
+                )
+                info = patch.apply(diff, ws.root)
+                self.assertTrue(info.applied, info.error)
+                self.assertEqual(set(info.files), {"client/client.py", "service/api.py"})
+                self.assertEqual(set(ws.changed_files()), {"client/client.py", "service/api.py"})
+
+    def test_cross_repo_capability_requires_related_repository(self):
+        with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
+            client, service = self._fixture(Path(fixture_tmp))
+            raw = self._raw(client, service)
+            raw.pop("related_repositories")
+            errors, _ = tasks.validate([_inline(raw)])
+            self.assertTrue(any("requires at least one related repository" in e for e in errors), errors)
+
+    def test_related_repository_requires_cross_repo_capability(self):
+        with tempfile.TemporaryDirectory(dir=paths.BENCHMARK_FIXTURES) as fixture_tmp:
+            client, service = self._fixture(Path(fixture_tmp))
+            raw = self._raw(client, service)
+            raw["capabilities"] = ["dependency_analysis"]
+            errors, _ = tasks.validate([_inline(raw)])
+            self.assertTrue(any("requires the cross_repo_context capability" in e for e in errors), errors)
 
 
 class TestEndToEnd(unittest.TestCase):

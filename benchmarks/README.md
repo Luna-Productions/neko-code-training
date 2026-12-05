@@ -4,7 +4,7 @@ Benchmark for Neko Code: repository-scale software engineering and technical inv
 
 - Design, metrics, contamination control: [`../public-docs/benchmarks.md`](../public-docs/benchmarks.md)
 - Task schema: [`schema/task.schema.json`](schema/task.schema.json)
-- Example tasks: [`examples/tasks.jsonl`](examples/tasks.jsonl) — one T1, one T3, one T5
+- Example tasks: [`examples/tasks.jsonl`](examples/tasks.jsonl) — one T1, one T3, one T4 (cross-repository draft), one T5
 
 ## Tiers
 
@@ -13,7 +13,7 @@ Benchmark for Neko Code: repository-scale software engineering and technical inv
 | T1 | Single unit, complete context | `resolve_rate` |
 | T2 | Multi-file, one project | `resolve_rate` |
 | T3 | Repo-scale, navigation required | `resolve_rate` + `localisation` |
-| T4 | Architectural / cross-language | executable architecture constraints + build/tests |
+| T4 | Cross-repository / cross-language | executable contract constraints + build/tests on each side |
 | T5 | Investigation from artefacts | `cause_accuracy` + evidence coverage |
 
 ## Authoring rules
@@ -25,6 +25,8 @@ Benchmark for Neko Code: repository-scale software engineering and technical inv
 5. Declare `difficulty`, `tier`, `languages`, `capabilities`, `license`, and `contamination`.
 6. Public tasks do not carry internal evaluation identifiers, scenario names, expected outcomes,
    thresholds, or private capability metadata.
+7. A multi-repository task declares `related_repositories`, pins every revision, and verifies the
+   contract on both sides. Multi-file editing alone is a workflow expectation, not a capability tag.
 7. A task whose acceptance is flaky under repeated runs of the reference solution is quarantined, not
    counted.
 
@@ -44,7 +46,9 @@ PY
 ## Status
 
 Runnable tasks: **10** — T1=1, T2=2, T3=5, T4=1, T5=1. The S0 exit gate ("at least one runnable task
-per tier") is met. Targets are 300 T1 / 250 T2 / 150 T3 / 100 T4 / 100 T5 (see roadmap). Public tasks
+per tier") is met. The cross-repository example `neko-t4-0012` is `status: draft` and is not counted;
+the workspace can materialise multiple pinned repositories, but no runnable cross-repository task has
+been promoted yet. Targets are 300 T1 / 250 T2 / 150 T3 / 100 T4 / 100 T5 (see roadmap). Public tasks
 live in this repository; the private holdout is not published.
 
 The S0 stage is not declared complete because Colab and Kaggle probes are inaccessible; see

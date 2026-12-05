@@ -48,7 +48,7 @@ rejected or the principle must be formally amended (see §12).
 | **P3** | *Verification ladder.* Prefer the strongest available signal. The ordered ladder is normative in the public documentation and is not restated here, so the two cannot drift. Mutation testing ranks test quality, so it vets the verifier rather than rewarding the model. | Reward and evaluation weight signals by strength; rubric-only rewards are the last resort. |
 | **P4** | *Explicit uncertainty.* "Unknown" is a valid, rewarded output. | Calibration and abstention tasks are part of training and of the benchmark. |
 | **P5** | *Behaviour preservation.* A change that fixes one thing and silently breaks another is a failure. | Pass-to-pass regression suites are mandatory wherever tests exist. |
-| **P6** | *Repository as the unit of learning.* The atom is `repository + task + evidence trail`, never an isolated snippet. | Dataset records are repository-anchored and split by repository. |
+| **P6** | *Repository set as the unit of learning.* The atom is `repository set + task + evidence trail`, never an isolated snippet. | Dataset records are anchored to one or more pinned repositories and split by repository set. |
 | **P7** | *Sovereign toolchain.* No dependence on proprietary AI APIs or proprietary teacher models. | All data generation, judging, and reward computation uses open models, open corpora, and deterministic tooling. The private teacher policy further restricts synthetic-data generation. |
 | **P8** | *Measured, not assumed.* Capabilities and limits are measured before they are relied upon. | Platform capacity, base-model choice, and reward validity each require recorded measurements. |
 | **P9** | *Investigate before concluding.* A conclusion is preceded by evidence gathering, hypothesis discrimination, and verification; new evidence overrides an earlier conclusion. | Trajectories show the investigation; final answers distinguish verified, source-supported, hypothesis, unverified, and contradicted claims; no private chain-of-thought is required. |
@@ -78,7 +78,7 @@ flowchart LR
 
 | Stage | Purpose | Compute class | Exit gate |
 |-------|---------|---------------|-----------|
-| **S0** | Dataset pipeline, schemas, validators, benchmark harness, platform probes. | CPU only (current environment) | Schemas frozen; validators tested; ≥1 seed task per benchmark tier executes end-to-end in a sandbox. |
+| **S0** | Dataset pipeline, schemas, validators, benchmark harness, multi-repository workspace, platform probes. | CPU only (current environment) | Schemas frozen; validators tested; ≥1 seed task per benchmark tier executes end-to-end in a sandbox. |
 | **S1** | Optional continued pretraining on repository-structured code and technical prose to improve domain and long-range dependency modelling. | Single mid-range GPU, or deferred | Ablation shows a measurable gain over S2-without-S1 on Tier 2+ tasks. Skipped if the base model already scores adequately. |
 | **S2** | Supervised fine-tuning on investigative trajectories: observe → investigate → understand → plan → change → verify. | Single GPU, QLoRA minimum | Benchmark resolve rate on Tier 1–2 beats base model by a margin that exceeds run-to-run noise; evidence-citation accuracy ≥ target. |
 | **S2.5** | Rejection fine-tuning: sample `k` trajectories per prompt, keep only verifier-passing ones, fine-tune on survivors. Offline, no reward model, no critic. | Single GPU + sandbox | Pass@1 improves at equal inference budget; the gain survives hidden-test rotation (i.e. is not test-specific). |
@@ -96,7 +96,7 @@ Nothing is trained without a way to measure it.
 | Capability | Primary data | Verification signal | Benchmark tier |
 |------------|--------------|---------------------|----------------|
 | Understand large/complex repositories | Repository comprehension, architecture mapping | Evidence-cited answers; localisation score | T2, T3 |
-| Multi-file programming | Multi-file feature implementation, refactors | Build + tests + regression suite | T2, T3 |
+| Cross-repository context intelligence | Pinned repository sets, contract mapping, dependency and API changes across repositories | Both sides pinned; contract or boundary check; build/tests on each side; regression | T4, T5 |
 | Programming fundamentals and algorithms | Fundamentals, language specialisation | Compile + property/unit tests; declared operation budget where claimed | T1, T2 |
 | Memory, concurrency, and resource behaviour | Fundamentals, language specialisation, debugging | Stress/leak/race checks; hidden fix | T3, T5 |
 | Performance and optimisation | Fundamentals, language specialisation, debugging | Pre-registered benchmark ratio + regression | T2, T3 |
@@ -112,10 +112,14 @@ Nothing is trained without a way to measure it.
 | External documentation and version awareness | Documentation analysis, investigation | Citation precision; version match; source-authority rubric | T1, T5 |
 | Self-correction | Debugging, investigation, technical decision | Revised conclusion after a failed check or conflicting source; no regression | T3–T5 |
 
+Multi-file editing is a workflow baseline in every programming task, not a separately scored
+capability. A task may change several files without claiming a separate multi-file capability; the
+capability is the cross-repository context needed to keep separate repositories consistent.
+
 ## 5. Data
 
 The dataset architecture is layered: **records** (the atom) are assembled into **families**, which are
-mixed into **stages** under explicit mixture ratios. Records are repository-anchored, provenance-
+mixed into **stages** under explicit mixture ratios. Records are anchored to a repository set, provenance-
 stamped, licence-classified, secret-scanned, deduplicated, and assigned to a split by *repository*
 so that no repository appears in both training and evaluation.
 
@@ -141,8 +145,9 @@ Per-language depth, task archetypes, and toolchain verification signals:
 ## 7. Repository-level and investigative training
 
 Two of the three highest-value objectives. Repository-level training teaches navigation of monorepos,
-deep dependency trees, mixed-language builds, legacy code, and large refactors. Investigative training
-teaches a fixed eight-step discipline (observe, investigate, understand, hypothesise, compare, assess
+deep dependency trees, mixed-language builds, legacy code, and large refactors. Cross-repository
+training adds the harder case: several pinned repositories whose contracts, versions, and build
+boundaries must be reconciled together. Investigative training teaches a fixed eight-step discipline (observe, investigate, understand, hypothesise, compare, assess
 risk, plan, validate) and the labelling of claims as fact / inference / unknown.
 
 The cognitive requirements behind that discipline are normative in
@@ -202,7 +207,8 @@ Detail: [`public-docs/README.md`](public-docs/README.md), lifecycle and paths:
 
 ## 9. Evaluation
 
-A dedicated benchmark, `NekoBench`, with five tiers from single-file tasks to repo-scale investigation.
+A dedicated benchmark, `NekoBench`, with five tiers from single-file tasks to repo-scale and
+cross-repository investigation.
 Repository-level holdouts, time-sliced repositories, and canary strings protect against contamination.
 Process metrics (localization accuracy, evidence citation, calibration) are reported alongside outcome
 metrics (resolve rate, regression rate).

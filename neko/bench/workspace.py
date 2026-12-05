@@ -1,4 +1,4 @@
-"""Materialise a task's repository into a throwaway workspace."""
+"""Materialise a task's repository set into a throwaway workspace."""
 
 from __future__ import annotations
 
@@ -64,6 +64,8 @@ def prepare(task: Task, dest: Path, *, allow_network: bool = False) -> Workspace
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
+    if task.related_repositories:
+        return _prepare_multi(task, dest, allow_network=allow_network)
 
     local = task.local_repo()
     if local is None and task.repo.get("local_path"):
@@ -86,6 +88,29 @@ def prepare(task: Task, dest: Path, *, allow_network: bool = False) -> Workspace
     return _clone(url, str(task.repo.get("base_commit", "")), dest)
 
 
+def _prepare_multi(task: Task, dest: Path, *, allow_network: bool) -> Workspace:
+    for index, repo in enumerate(task.repositories):
+        name = task.repo_name(repo, index)
+        target = dest / name
+        local = task.local_repo_for(repo)
+        if local is not None:
+            if not local.is_dir():
+                raise WorkspaceError(f"{task.id}/{name}: local fixture missing: {local}")
+            _copy_tree(local, target)
+            continue
+        url = repo.get("url")
+        if not url:
+            raise WorkspaceError(f"{task.id}/{name}: neither local_path nor url is set")
+        if not allow_network:
+            raise WorkspaceError(
+                f"{task.id}/{name}: repository {url} requires network access; pass --allow-network to clone it"
+            )
+        _clone_repo(url, str(repo.get("base_commit", "")), target)
+    ws = Workspace(dest, "multi-repo", _count_files(dest), "multi")
+    ws.git_baseline = _init_baseline(dest)
+    return ws
+
+
 def _copy_tree(src: Path, dest: Path) -> None:
     shutil.copytree(
         src,
@@ -99,7 +124,7 @@ def _count_files(root: Path) -> int:
     return sum(1 for p in root.rglob("*") if p.is_file())
 
 
-def _clone(url: str, commit: str, dest: Path) -> Workspace:
+def _clone_repo(url: str, commit: str, dest: Path, *, keep_git: bool = False) -> None:
     if commit and not COMMIT_SHA.fullmatch(commit):
         raise WorkspaceError(f"invalid commit for {url}: {commit!r}")
     clone = proc.run(["git", "clone", "--quiet", "--filter=blob:none", "--", url, str(dest)], timeout_s=300)
@@ -109,6 +134,12 @@ def _clone(url: str, commit: str, dest: Path) -> Workspace:
         checkout = proc.run(["git", "-C", str(dest), "checkout", "--quiet", commit], timeout_s=120)
         if not checkout.ok:
             raise WorkspaceError(f"cannot check out {commit}: {checkout.stderr.strip()[:300]}")
+    if not keep_git:
+        shutil.rmtree(dest / ".git", ignore_errors=True)
+
+
+def _clone(url: str, commit: str, dest: Path) -> Workspace:
+    _clone_repo(url, commit, dest, keep_git=True)
     ws = Workspace(dest, "git", _count_files(dest), commit)
     ws.git_baseline = _init_baseline(dest, reinit=False)
     return ws

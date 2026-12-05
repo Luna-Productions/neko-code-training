@@ -29,7 +29,7 @@
       "pattern": "^neko-cand-[0-9a-f]{12}$"
     },
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "status": {
       "type": "string",
@@ -62,7 +62,7 @@
         "type": "string",
         "enum": [
           "repo_comprehension",
-          "multi_file_change",
+          "cross_repo_context",
           "architecture",
           "dependency_analysis",
           "interoperability",

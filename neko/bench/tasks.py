@@ -1,10 +1,10 @@
 """Benchmark task loading and validation.
 
-A task is *runnable* when it can be materialised without network access: either
-``repository.local_path`` points at a fixture in this repository, or
-``repository.url`` is given and the caller allows cloning. The distinction
-matters because the example tasks in ``benchmarks/examples`` are illustrative
-and must not be executed.
+A task is *runnable* when every repository it declares can be materialised without
+network access: either ``local_path`` points at a fixture in this repository, or
+``url`` is given and the caller allows cloning. A task with ``related_repositories``
+materialises the whole set. The distinction matters because the example tasks in
+``benchmarks/examples`` are illustrative and must not be executed.
 """
 
 from __future__ import annotations
@@ -50,6 +50,29 @@ class Task:
         return self.raw["repository"]
 
     @property
+    def related_repositories(self) -> list[dict]:
+        return list(self.raw.get("related_repositories", []))
+
+    @property
+    def repositories(self) -> list[dict]:
+        return [self.repo, *self.related_repositories]
+
+    @staticmethod
+    def repo_name(repo: dict, index: int) -> str:
+        return str(repo.get("name") or ("primary" if index == 0 else f"related-{index}"))
+
+    def local_repo_for(self, raw: dict) -> Path | None:
+        value = raw.get("local_path")
+        if not value:
+            return None
+        candidate = Path(value)
+        if candidate.is_absolute():
+            return None
+        root = paths.REPO_ROOT.resolve()
+        resolved = (root / candidate).resolve()
+        return resolved if resolved.is_relative_to(root) else None
+
+    @property
     def acceptance(self) -> dict:
         return self.raw["acceptance"]
 
@@ -75,18 +98,10 @@ class Task:
 
     @property
     def runnable(self) -> bool:
-        return bool(self.repo.get("local_path")) or bool(self.repo.get("url"))
+        return all(bool(repo.get("local_path")) or bool(repo.get("url")) for repo in self.repositories)
 
     def local_repo(self) -> Path | None:
-        raw = self.repo.get("local_path")
-        if not raw:
-            return None
-        candidate = Path(raw)
-        if candidate.is_absolute():
-            return None
-        root = paths.REPO_ROOT.resolve()
-        resolved = (root / candidate).resolve()
-        return resolved if resolved.is_relative_to(root) else None
+        return self.local_repo_for(self.repo)
 
 
 def load(paths_in: list[Path]) -> list[Task]:
@@ -140,13 +155,27 @@ def validate(tasks: list[Task], *, require_runnable: bool = False) -> tuple[list
             (errors if require_runnable and not draft else warnings).append(msg)
             continue
 
-        local = task.local_repo()
-        if task.repo.get("local_path") and local is None:
-            errors.append(f"{task.id}: local_path must stay inside the repository: {task.repo['local_path']!r}")
-        if local is not None and not local.is_dir():
-            (warnings if draft else errors).append(f"{task.id}: local_path does not exist: {local}")
-        if local is not None and task.repo.get("url"):
-            warnings.append(f"{task.id}: both local_path and url set; local_path wins")
+        names: list[str] = []
+        for index, repo in enumerate(task.repositories):
+            name = task.repo_name(repo, index)
+            names.append(name)
+            local = task.local_repo_for(repo)
+            if repo.get("local_path") and local is None:
+                errors.append(
+                    f"{task.id}/{name}: local_path must stay inside the repository: {repo['local_path']!r}"
+                )
+            if local is not None and not local.is_dir():
+                (warnings if draft else errors).append(f"{task.id}/{name}: local_path does not exist: {local}")
+            if local is not None and repo.get("url"):
+                warnings.append(f"{task.id}/{name}: both local_path and url set; local_path wins")
+        if len(set(names)) != len(names):
+            errors.append(f"{task.id}: repository names must be unique: {names}")
+        has_related = bool(task.related_repositories)
+        has_cross_repo = "cross_repo_context" in task.capabilities
+        if has_related and not has_cross_repo:
+            errors.append(f"{task.id}: related_repositories requires the cross_repo_context capability")
+        if has_cross_repo and not has_related:
+            errors.append(f"{task.id}: cross_repo_context requires at least one related repository")
 
         if not task.acceptance.get("commands"):
             (warnings if draft else errors).append(f"{task.id}: acceptance.commands is empty")

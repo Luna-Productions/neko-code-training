@@ -35,7 +35,7 @@ FAMILY_CAPABILITIES = {
     "language_specialization": {"understand_before_modify", "debugging_root_cause", "multi_language"},
     "architecture": {"architecture", "planning_decision", "repo_comprehension"},
     "repo_comprehension": {"repo_comprehension", "dependency_analysis", "understand_before_modify"},
-    "multi_file_change": {"multi_file_change", "repo_comprehension", "understand_before_modify"},
+    "multi_file_change": {"cross_repo_context", "repo_comprehension", "understand_before_modify"},
     "debugging": {"debugging_root_cause", "understand_before_modify", "calibration"},
     "documentation_analysis": {"research_documentation", "repo_comprehension"},
     "investigation": {"debugging_root_cause", "repo_comprehension", "calibration"},

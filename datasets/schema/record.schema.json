@@ -30,7 +30,7 @@
       "pattern": "^neko-[a-z]+-[0-9]{6}$"
     },
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "family": {
       "type": "string",
@@ -55,7 +55,7 @@
         "type": "string",
         "enum": [
           "repo_comprehension",
-          "multi_file_change",
+          "cross_repo_context",
           "architecture",
           "dependency_analysis",
           "interoperability",

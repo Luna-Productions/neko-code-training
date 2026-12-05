@@ -26,7 +26,7 @@
       "pattern": "^neko-t[1-5]-[0-9]{4}$"
     },
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "tier": {
       "type": "integer",
@@ -64,7 +64,7 @@
         "type": "string",
         "enum": [
           "repo_comprehension",
-          "multi_file_change",
+          "cross_repo_context",
           "architecture",
           "dependency_analysis",
           "interoperability",
@@ -127,6 +127,11 @@
         "license_class"
       ],
       "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Directory name when the task uses more than one repository."
+        },
         "url": {
           "type": "string",
           "pattern": "^https?://"
@@ -164,6 +169,63 @@
           ]
         }
       ]
+    },
+    "related_repositories": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Additional pinned repositories materialised beside the primary repository.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "base_commit",
+          "license",
+          "license_class"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "base_commit": {
+            "type": "string",
+            "minLength": 7
+          },
+          "license": {
+            "type": "string"
+          },
+          "license_class": {
+            "type": "string",
+            "enum": [
+              "permissive",
+              "weak_copyleft",
+              "strong_copyleft",
+              "unknown"
+            ]
+          },
+          "local_path": {
+            "type": "string",
+            "description": "Repository path relative to the repository root, for hermetic fixtures. Takes precedence over url."
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "url"
+            ]
+          },
+          {
+            "required": [
+              "local_path"
+            ]
+          }
+        ]
+      }
     },
     "acceptance": {
       "type": "object",

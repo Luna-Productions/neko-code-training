@@ -25,28 +25,6 @@
         "status": "planned"
       }
     ],
-    "multi_file_change": [
-      {
-        "task_id": "neko-t2-0002",
-        "status": "implemented"
-      },
-      {
-        "task_id": "neko-t2-0003",
-        "status": "implemented"
-      },
-      {
-        "task_id": null,
-        "status": "planned"
-      },
-      {
-        "task_id": null,
-        "status": "planned"
-      },
-      {
-        "task_id": null,
-        "status": "planned"
-      }
-    ],
     "architecture": [
       {
         "task_id": null,
@@ -224,6 +202,28 @@
       }
     ],
     "calibration": [
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      },
+      {
+        "task_id": null,
+        "status": "planned"
+      }
+    ],
+    "cross_repo_context": [
       {
         "task_id": null,
         "status": "planned"
