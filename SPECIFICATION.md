@@ -271,12 +271,13 @@ settle it. **Nothing in the "open" state may be treated as settled in code or do
 | **D26** | AI teacher policy | **Decided; details private** | No proprietary teacher models or proprietary AI APIs; no external agent as a repository operator or training-workflow participant; every synthetic record carries provenance and a usage permission | Teacher identity, version, configuration, prompts, and deployment are private; teacher outputs are independently validated | Owner direction; the public validator and tests enforce provenance and permission rules |
 | **D27** | Cognitive direction | **Decided** | Luna 1 is developed as a logic-oriented, investigative model: investigate before concluding, verify before asserting; it must not copy a teacher's response style or private reasoning | Observable investigation and evidence are required; private chain-of-thought is neither collected nor scored; external tooling is a separate implementation dependency | Owner direction; [`public-docs/README.md`](public-docs/README.md) states the public principles; the detailed architecture and evaluation suite are private |
 | **D28** | Teacher deployment and P7 compliance | **Open; details private** | Local open-weight inference, a hosted service under a formal P7 amendment, or no teacher-generated data until resolved | The detailed deployment analysis, hardware estimate, and provider terms are private | A formal P7 decision plus a measured feasibility record covering licence, hardware, throughput, and cost |
+| **D29** | Luna-1 Pretrain v1 | **Decided (scope only); details private** | The first official pretraining system targets logic, mathematics, and back-end languages; checkpoint, corpus, tokenizer, compute, and start date remain open under D1, D7, D11, D14, and the private launch gates | v1 is defined as continued pretraining on the D1 checkpoint; synthetic teacher data is disabled; `training_started` is false and every blocking gate is open | Owner direction, 2026-12-01; private plan and readiness validator must pass before any run; no run has started |
 
 Chapters with public reasoning: [`public-docs/README.md`](public-docs/README.md) for the decision
 status index, [`public-docs/README.md`](public-docs/README.md) for the public
 direction summary, [`public-docs/README.md`](public-docs/README.md) for the public teacher and
 provenance rules, and [`public-docs/README.md`](public-docs/README.md) for the
-public cognitive principles. Detailed D24–D28 analysis is private.
+public cognitive principles. Detailed D24–D29 analysis is private.
 
 ## 13. Non-goals for this stage
 
