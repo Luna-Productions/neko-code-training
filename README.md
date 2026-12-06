@@ -4,6 +4,10 @@
 
 # Neko Code — Training
 
+[![CI](https://github.com/Luna-Productions/neko-code-training/actions/workflows/ci.yml/badge.svg)](https://github.com/Luna-Productions/neko-code-training/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3-3776AB.svg)](requirements-dev.txt)
+
 Training programme for **Neko Code**, a programming intelligence specialised in large-scale software
 engineering and technical investigation.
 
