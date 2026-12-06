@@ -24,9 +24,6 @@ checkpoints are stored here. See [`public-docs/repository-boundary.md`](public-d
 
 | Document | Why read it |
 |----------|-------------|
-| [`SPECIFICATION.md`](SPECIFICATION.md) | The normative specification: principles, stages, decision registry |
-| Document | Why read it |
-|----------|-------------|
 | [`SPECIFICATION.md`](SPECIFICATION.md) | Public normative specification: principles, stages, decision registry |
 | [`public-docs/README.md`](public-docs/README.md) | Public documentation index and confidentiality boundary |
 | [`public-docs/benchmarks.md`](public-docs/benchmarks.md) | Public benchmark tiers, metrics, task rules, and commands |
@@ -36,6 +33,8 @@ checkpoints are stored here. See [`public-docs/repository-boundary.md`](public-d
 | [`public-docs/repository-boundary.md`](public-docs/repository-boundary.md) | Public/private responsibility split |
 | [`public-docs/distribution-policy.md`](public-docs/distribution-policy.md) | Distribution categories and Luna 1 proprietary status |
 | [`public-docs/contributing.md`](public-docs/contributing.md) | Contribution and review rules |
+
+Company-wide status for this and every other project: [Luna Productions documentation](https://luna-productions.github.io/luna-docs/).
 
 ## Layout
 
