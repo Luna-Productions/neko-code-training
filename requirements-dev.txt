@@ -1,6 +1,6 @@
 # Development and data-pipeline dependencies (CPU only).
 # Training dependencies are pinned separately in the training environment (phase P3),
 # because GPU stacks must match the accelerator on Colab/Kaggle.
-jsonschema>=4.20,<5
+jsonschema>=4.26.0,<5
 
 ruff>=0.9,<1
