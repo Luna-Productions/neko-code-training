@@ -3,4 +3,4 @@
 # because GPU stacks must match the accelerator on Colab/Kaggle.
 jsonschema>=4.20,<5
 
-ruff>=0.9,<1
+ruff>=0.17.6,<1
