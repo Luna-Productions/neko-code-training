@@ -27,7 +27,7 @@ The probe is stdlib-only so it works on a fresh Colab or Kaggle runtime before i
 
 ```python
 # 1. Probe the accelerator actually assigned to this session
-!git clone https://github.com/g3stavo73/neko-code-training.git /content/neko
+!git clone https://github.com/Luna-Productions/neko-code-training.git /content/neko
 %cd /content/neko
 !python platforms/probe_env.py --append-matrix platforms/CAPABILITY_MATRIX.md
 ```
@@ -54,7 +54,7 @@ os.environ['NEKO_ARTIFACTS'] = '/content/drive/MyDrive/neko-code'
 ## Kaggle bootstrap (copy into cells)
 
 ```python
-!git clone https://github.com/g3stavo73/neko-code-training.git /kaggle/working/neko
+!git clone https://github.com/Luna-Productions/neko-code-training.git /kaggle/working/neko
 %cd /kaggle/working/neko
 !python platforms/probe_env.py --append-matrix platforms/CAPABILITY_MATRIX.md
 ```

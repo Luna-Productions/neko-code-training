@@ -6,7 +6,7 @@
 
 **Version:** 0.1 (draft for review)
 **Status:** Methodology and preparation only. No model has been selected, trained, or evaluated yet.
-**Repository:** `g3stavo73/neko-code-training` (GitHub)
+**Repository:** `Luna-Productions/neko-code-training` (GitHub)
 **Training compute:** Google Colab + Kaggle Notebooks, complementary, free tier first (D16)
 **Scope of this stage:** training philosophy, learning stages, dataset architecture, language
 specialization, repository-level and investigative training, SFT and future RL methodology,
@@ -297,7 +297,7 @@ public cognitive principles. Detailed D24–D29 analysis is private.
 - Collecting or exposing private chain-of-thought as a training or evaluation requirement (D27).
 - Claiming that live web search, browsing, or a model-facing repository tool loop exists when only the requirement is documented (D27).
 - Implementing product functionality unrelated to training.
-- Storing official model checkpoints, weights, adapters, tokenizer payloads, model cards, or release artifacts in this repository; those belong to the private `g3stavo73/luna-1` repository ([`public-docs/repository-boundary.md`](public-docs/repository-boundary.md)).
+- Storing official model checkpoints, weights, adapters, tokenizer payloads, model cards, or release artifacts in this repository; those belong to the private `Luna-Productions/luna-1` repository ([`public-docs/repository-boundary.md`](public-docs/repository-boundary.md)).
 - Publishing Luna 1 or any of its protected assets as an open-source model. Luna 1 is Category C proprietary and has no public release path ([`public-docs/distribution-policy.md`](public-docs/distribution-policy.md)).
 - Platform integration code beyond what data collection and evaluation require. GitHub is the current
   platform (D15); GitLab is deferred and no code may depend on either provider's API shape.

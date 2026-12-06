@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/g3stavo73/neko-code-training/benchmarks/schema/task.schema.json",
+  "$id": "https://github.com/Luna-Productions/neko-code-training/benchmarks/schema/task.schema.json",
   "title": "NekoBench task",
   "description": "One benchmark task. See public-docs/benchmarks.md.",
   "type": "object",

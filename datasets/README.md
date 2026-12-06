@@ -71,7 +71,7 @@ reference the manifest hash, never "the latest file".
 ## Production pipeline
 
 The executable data pipeline and the seed corpus inventory are private and live in
-`g3stavo73/luna-1` under `training/`. This repository keeps the public schemas, the generic
+`Luna-Productions/luna-1` under `training/`. This repository keeps the public schemas, the generic
 inventory validator, and synthetic examples; it does not contain the pipeline implementation,
 private corpus manifests, or generated records.
 

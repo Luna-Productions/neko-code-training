@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/g3stavo73/neko-code-training/datasets/schema/record.schema.json",
+  "$id": "https://github.com/Luna-Productions/neko-code-training/datasets/schema/record.schema.json",
   "title": "Neko Code training record",
   "description": "One repository-anchored training record. See public-docs/schemas.md.",
   "type": "object",

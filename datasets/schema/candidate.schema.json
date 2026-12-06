@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/g3stavo73/neko-code-training/datasets/schema/candidate.schema.json",
+  "$id": "https://github.com/Luna-Productions/neko-code-training/datasets/schema/candidate.schema.json",
   "title": "Neko Code task candidate",
   "description": "A task extracted from a repository commit. It has no trajectory yet: trajectories come from rollouts, so a candidate is promoted to a training record (record.schema.json) only once one exists.",
   "type": "object",

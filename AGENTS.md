@@ -8,7 +8,7 @@ The public documentation, schema, benchmark, and verification project for Neko C
 **not** the private training implementation, the model, the agent runtime, or a product.
 
 Private training implementation, restricted data preparation, private datasets and manifests,
-internal experiment material, and model artifacts belong to `g3stavo73/luna-1`. Do not add them here.
+internal experiment material, and model artifacts belong to `Luna-Productions/luna-1`. Do not add them here.
 
 ## Commands
 
@@ -73,13 +73,13 @@ python platforms/probe_env.py --append-matrix platforms/CAPABILITY_MATRIX.md
   experiment records, and reviewed public documentation in `public-docs/`. It does not own the
   released model artifacts or the internal documentation, which lives in the private Luna 1 repository.
 - Official checkpoints, adapters, tokenizer payloads, model cards, release manifests, and checksums
-  belong to the private `g3stavo73/luna-1` repository. Do not commit them here.
+  belong to the private `Luna-Productions/luna-1` repository. Do not commit them here.
 - `neko/platforms/store.py` is transient checkpoint/resume state, not the official artifact store.
 - The public `docs/` directory has been migrated in full to the private repository. Do not recreate it
   or link to it from public files.
 - A release record must point to the experiment ID, training commit, dataset manifest hash, config
   hash, evaluation run IDs, and artifact checksum. Keep that traceability explicit.
-- `g3stavo73/luna-1` is private and must remain private. See `public-docs/repository-boundary.md`.
+- `Luna-Productions/luna-1` is private and must remain private. See `public-docs/repository-boundary.md`.
 
 ## Distribution and intellectual property
 

@@ -16,7 +16,7 @@ model, an agent runtime, or a user interface — those are out of scope at this 
 
 This repository owns the public process that produces and evaluates the model. The official model
 artifacts — checkpoints, adapters, tokenizer payloads, model cards, release manifests, and checksums —
-belong to the private `g3stavo73/luna-1` repository. Luna 1 is Category C proprietary under
+belong to the private `Luna-Productions/luna-1` repository. Luna 1 is Category C proprietary under
 [`public-docs/distribution-policy.md`](public-docs/distribution-policy.md); no public release is authorised. No weights or
 checkpoints are stored here. See [`public-docs/repository-boundary.md`](public-docs/repository-boundary.md).
 
